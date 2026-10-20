@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 import { SkeletonStatus } from '@/components/Skeleton.jsx'
 import { PARTNER_ORDER_TYPE, PartnerSaleDone, usePartnerTill } from '@/components/PartnerTill.jsx'
 import { categoryColor, categoryIcon, categoryLabel, formatItemExtras } from '@/utils/formatting.js'
@@ -108,6 +109,8 @@ export default function PartnerQuickTillPage() {
     if (d === discountPartsOf(line).lineDiscount) return
     setLineDiscount(line.id, 'lineDiscount', d)
   }
+
+  const checkoutKey = useCheckoutShortcut(lines.length > 0 && !checkingOut && !sold, checkout)
 
   if (sold) return <PartnerSaleDone />
 
@@ -331,7 +334,7 @@ export default function PartnerQuickTillPage() {
           <button type="button" className="qo-pay" disabled={!lines.length || checkingOut} onClick={() => void checkout()}>
             {checkingOut ? 'Creating invoice…' : (
               <>
-                <span>Create invoice · {typeMeta?.icon} {typeMeta?.label}</span>
+                <span>Create invoice · {typeMeta?.icon} {typeMeta?.label} <kbd className="kbd-hint">{checkoutKey}</kbd></span>
                 <strong>{money(total)}</strong>
               </>
             )}

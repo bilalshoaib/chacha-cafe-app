@@ -4386,3 +4386,20 @@ button.link-add-menu-item {
 @media (hover: none) {
   .invoice-print-hint { display: none; }
 }
+
+/* The keyboard shortcut on a till's "Create invoice" button. Phones and
+   tablets with no keyboard have nothing to press, so it is left off there. */
+.kbd-hint {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.72em;
+  font-weight: 600;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kbd-hint { display: none; }
+}

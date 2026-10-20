@@ -8,6 +8,7 @@ import { discountPartsOf } from '@/lib/pricing.js'
 import { MAX_TABLE_NUMBER } from '@/lib/tableNumber.js'
 import { useOrders } from '@/context/OrdersContext.jsx'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 
 /**
  * The till as the big chains run it: categories down the side, the menu as a
@@ -193,6 +194,8 @@ export default function QuickOrderPage() {
   }, [lines])
 
   const itemCount = lines.reduce((s, l) => s + l.qty, 0)
+
+  const checkoutKey = useCheckoutShortcut(lines.length > 0 && !checkingOut, doCheckout)
 
   function tap(tile) {
     if (!activeOrder) return
@@ -515,7 +518,7 @@ export default function QuickOrderPage() {
           >
             {checkingOut ? 'Creating invoice…' : (
               <>
-                <span>Create invoice · {typeMeta?.icon} {typeMeta?.label}</span>
+                <span>Create invoice · {typeMeta?.icon} {typeMeta?.label} <kbd className="kbd-hint">{checkoutKey}</kbd></span>
                 <strong>{money(total)}</strong>
               </>
             )}

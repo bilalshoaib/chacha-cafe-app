@@ -12,6 +12,7 @@ import { discountPartsOf, priceLine } from '@/lib/pricing.js'
 import { MAX_TABLE_NUMBER } from '@/lib/tableNumber.js'
 import { useOrders } from '@/context/OrdersContext.jsx'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 
 export default function OrdersPage() {
   const money = useMoney()
@@ -261,6 +262,11 @@ export default function OrdersPage() {
     }
   }
 
+  const checkoutKey = useCheckoutShortcut(
+    Boolean(activeOrder?.lines.length) && !checkingOut,
+    onCheckout,
+  )
+
   const openOrders = useMemo(() => orders.filter((o) => o.status === 'open'), [orders])
 
   const itemLabelById = useMemo(() => {
@@ -340,6 +346,7 @@ export default function OrdersPage() {
               <li><strong>Items</strong> — type 2–3 letters, <strong>Enter</strong> to pick, <strong>Enter</strong> again to add. Type a number in between for more than one.</li>
               <li><strong>Deals</strong> — use the <strong>Add a deal</strong> dropdown, not the item search.</li>
               <li><strong>Qty / Discount</strong> — edit any row, then press Enter or click away.</li>
+              <li><strong>Create invoice</strong> — press <strong>{checkoutKey}</strong> from anywhere on the screen.</li>
             </ul>
 
             {deals.length > 0 ? (
@@ -743,7 +750,10 @@ export default function OrdersPage() {
             >
               {checkingOut
                 ? 'Creating invoice…'
-                : `Create invoice · ${ORDER_TYPES.find((t) => t.value === orderType)?.icon} ${ORDER_TYPES.find((t) => t.value === orderType)?.label}`}
+                : <>
+                    {`Create invoice · ${ORDER_TYPES.find((t) => t.value === orderType)?.icon} ${ORDER_TYPES.find((t) => t.value === orderType)?.label}`}
+                    <kbd className="kbd-hint">{checkoutKey}</kbd>
+                  </>}
             </button>
           </>
         )}

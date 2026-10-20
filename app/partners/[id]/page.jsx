@@ -7,6 +7,7 @@ import { PARTNER_ORDER_TYPE, PartnerSaleDone, usePartnerTill } from '@/component
 import { categoryLabel, formatItemExtras } from '@/utils/formatting.js'
 import { discountPartsOf, priceLine, roundMoney } from '@/lib/pricing.js'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 
 /**
  * A partner kitchen's till, classic view — the partner's version of /orders:
@@ -127,6 +128,8 @@ export default function PartnerClassicTillPage() {
   }
 
   const typeMeta = PARTNER_ORDER_TYPE
+
+  const checkoutKey = useCheckoutShortcut(lines.length > 0 && !checkingOut && !sold, checkout)
 
   if (sold) return <PartnerSaleDone />
 
@@ -352,7 +355,7 @@ export default function PartnerClassicTillPage() {
             </label>
 
             <button type="button" className="primary wide" disabled={!lines.length || checkingOut} onClick={() => void checkout()}>
-              {checkingOut ? 'Creating invoice…' : `Create invoice · ${typeMeta?.icon} ${typeMeta?.label}`}
+              {checkingOut ? 'Creating invoice…' : <>{`Create invoice · ${typeMeta?.icon} ${typeMeta?.label}`}<kbd className="kbd-hint">{checkoutKey}</kbd></>}
             </button>
           </>
         )}
