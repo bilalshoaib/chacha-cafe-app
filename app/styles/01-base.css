@@ -122,6 +122,18 @@
   color-scheme: dark;
 }
 
+/* ── Partner kitchen ground ─────────────────────────────────────────────────
+   Set as data-till="partner" on <html> by app/partners/[id]/layout.jsx. A
+   fixed teal rather than a brand mix, so a partner's till never reads as the
+   café's own whatever the brand hue is. Only the ground changes; cards stay
+   on --surface. */
+:root[data-till='partner'] {
+  --bg: color-mix(in srgb, #0f9488 12%, #fff);
+}
+:root[data-theme='dark'][data-till='partner'] {
+  --bg: color-mix(in srgb, #0f9488 28%, #0b0d10);
+}
+
 * {
   box-sizing: border-box;
 }

@@ -269,6 +269,13 @@ export default function OrdersPage() {
 
   const openOrders = useMemo(() => orders.filter((o) => o.status === 'open'), [orders])
 
+  // No "New order" gate, as on /orders/quick: opening the till starts an
+  // order. Held off while an invoice is opening, or the cart that was just
+  // sold would be replaced by an empty one on the way out.
+  useEffect(() => {
+    if (!loading && !activeOrder && !openingInvoiceId) startNewOrder()
+  }, [loading, activeOrder, openingInvoiceId, startNewOrder])
+
   const itemLabelById = useMemo(() => {
     const m = {}
     for (const i of menuItems) {
@@ -309,7 +316,6 @@ export default function OrdersPage() {
                 onChange={(e) => setActiveOrderId(e.target.value || null)}
                 aria-label="Select open order"
               >
-                <option value="">Select open order…</option>
                 {openOrders.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.id} · {new Date(o.createdAt).toLocaleString()}
@@ -325,20 +331,8 @@ export default function OrdersPage() {
 
         {!activeOrder ? (
           <div className="business-type-picker">
-            <p className="muted">Start a new order to add items from the whole menu.</p>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => void startNewOrder()}
-              disabled={loading}
-            >
-              {loading ? 'Loading menu…' : 'New order'}
-            </button>
-            {openOrders.length > 0 ? (
-              <p className="muted small business-type-resume-hint">
-                Or pick an open order from the dropdown above to continue.
-              </p>
-            ) : null}
+            <SkeletonStatus label="Loading menu…" />
+            <p className="muted">Loading menu…</p>
           </div>
         ) : (
           <>
