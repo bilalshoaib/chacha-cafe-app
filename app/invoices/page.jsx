@@ -293,7 +293,7 @@ export default function InvoicesListPage() {
                     }}
                   >
                     <td className="invoices-table-shift-num cell-card-title">{inv.shiftNumber != null ? `#${inv.shiftNumber}` : <span className="muted">—</span>}</td>
-                    {hasCounters ? <td data-label="Counter"><BusinessTypeBadge type={invoiceBusinessType(inv)} partnerName={invoicePartner(inv, menu.partners)?.name} /></td> : null}
+                    {hasCounters ? <td data-label="Counter"><BusinessTypeBadge type={invoiceBusinessType(inv)} partnerName={invoicePartner(inv, menu.partners)?.name} brands={menu.brands} /></td> : null}
                     <td className="invoices-table-id" data-label="Invoice">{inv.id}</td>
                     <td data-label="Type">
                       <span className="inv-badge-group">

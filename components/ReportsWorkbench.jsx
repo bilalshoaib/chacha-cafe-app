@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { api } from '@/api.js'
 import BusinessTypeBadge from '@/components/BusinessTypeBadge.jsx'
+import { counterName } from '@/constants/businessTypes.js'
 import Pagination from '@/components/Pagination.jsx'
 import ItemBreakdownPicker from '@/components/ItemBreakdownPicker.jsx'
 import { expenseCategoryLabel } from '@/utils/expenses.js'
@@ -110,23 +111,20 @@ function paymentLabel(method) {
   if (method === 'online') return 'Online / Card'
   return '—'
 }
-function businessLabel(type) {
-  if (type === 'cafe') return 'Cafe'
-  if (type === 'burger') return 'Burger'
-  if (type === 'combined') return 'Combined (Cafe + Burger)'
-  return type
+function businessLabel(type, brands) {
+  return counterName(type, brands) ?? '—'
 }
 
 function buildPdfHtml({ rangeLabel, summary, invoices, expenses, topSellers, sellerSort, businessFilter, paymentFilter, tenantName, money, formatDateTime }) {
   const filterNote = [
-    businessFilter !== 'all' ? `Business: ${businessLabel(businessFilter)}` : '',
+    businessFilter !== 'all' ? `Business: ${businessLabel(businessFilter, summary.brands)}` : '',
     paymentFilter !== 'all' ? `Payment: ${paymentLabel(paymentFilter)}` : '',
   ].filter(Boolean).join(' · ')
 
   const orderTypeLabels = { dine_in: 'Dine In', takeaway: 'Takeaway', delivery: 'Delivery' }
   const invoiceRows = invoices.map((inv) => `
     <tr>
-      <td>${businessLabel(inv.businessType)}</td>
+      <td>${businessLabel(inv.businessType, summary.brands)}</td>
       <td>${inv.id}</td>
       <td>${formatDateTime(inv.createdAt)}</td>
       <td>${inv.orderType ? (orderTypeLabels[inv.orderType] ?? inv.orderType) : '—'}</td>
@@ -150,7 +148,7 @@ function buildPdfHtml({ rangeLabel, summary, invoices, expenses, topSellers, sel
     <tr>
       <td>${formatDateTime(ex.spentAt)}</td>
       <td>${ex.title || '—'}</td>
-      <td>${businessLabel(ex.businessType)}</td>
+      <td>${businessLabel(ex.businessType, summary.brands)}</td>
       <td>${expenseCategoryLabel(ex.category)}</td>
       <td style="text-align:right">${money(ex.amount)}</td>
       <td>${ex.note?.trim() || '—'}</td>
@@ -500,7 +498,7 @@ export default function ReportsWorkbench({
                       const orderTypeLabels = { dine_in: '🍽️ Dine In', takeaway: '🛍️ Takeaway', delivery: '🛵 Delivery' }
                       return (
                         <tr key={inv.id}>
-                          <td data-label="Business"><BusinessTypeBadge type={inv.businessType} /></td>
+                          <td data-label="Business"><BusinessTypeBadge type={inv.businessType} brands={summary?.brands} /></td>
                           <td className="cell-card-title">{linkRows ? <Link href={`/invoices/${inv.id}`} className="team-row-link">{inv.id}</Link> : inv.id}</td>
                           <td className="muted" data-label="Issued">{formatDateTime(inv.createdAt)}</td>
                           <td className="muted small" data-label="Order type">{inv.orderType ? (orderTypeLabels[inv.orderType] ?? inv.orderType) : '—'}</td>
@@ -712,7 +710,7 @@ export default function ReportsWorkbench({
                     <tr key={ex.id}>
                       <td className="muted" data-label="Spent">{formatDateTime(ex.spentAt)}</td>
                       <td className="cell-card-title">{linkRows ? <Link href={`/expenses/${ex.id}`} className="team-row-link">{ex.title || '—'}</Link> : (ex.title || '—')}</td>
-                      <td data-label="Business"><BusinessTypeBadge type={ex.businessType ?? 'cafe'} /></td>
+                      <td data-label="Business"><BusinessTypeBadge type={ex.businessType ?? 'cafe'} brands={summary?.brands} /></td>
                       <td data-label="Category">{expenseCategoryLabel(ex.category)}</td>
                       <td className="num" data-label="Amount">{money(ex.amount)}</td>
                       <td className="muted small reports-expense-note" data-label="Note">{ex.note?.trim() ? ex.note : '—'}</td>

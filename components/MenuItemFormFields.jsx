@@ -1,5 +1,5 @@
 'use client'
-import { useMoney } from '@/context/BrandingContext.jsx'
+import { useCurrencySymbol, useMoney } from '@/context/BrandingContext.jsx'
 
 export default function MenuItemFormFields({
   name,
@@ -24,6 +24,7 @@ export default function MenuItemFormFields({
   categoryListId = 'menu-item-category-dl',
 }) {
   const money = useMoney()
+  const currency = useCurrencySymbol()
   // Live margin readout, so the person typing sees straight away whether the
   // selling price actually covers the cost.
   const sell = Number(price)
@@ -149,7 +150,7 @@ export default function MenuItemFormFields({
           <label className="field">
             <span className="field-label">Selling price</span>
             <span className="input-money">
-              <span className="input-money-prefix" aria-hidden="true">Rs</span>
+              <span className="input-money-prefix" aria-hidden="true">{currency}</span>
               <input
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -166,7 +167,7 @@ export default function MenuItemFormFields({
               Cost price <span className="field-optional">optional</span>
             </span>
             <span className="input-money">
-              <span className="input-money-prefix" aria-hidden="true">Rs</span>
+              <span className="input-money-prefix" aria-hidden="true">{currency}</span>
               <input
                 value={costPrice ?? ''}
                 onChange={(e) => setCostPrice(e.target.value)}

@@ -1,0 +1,57 @@
+/* 13-readability.css — the light palette, tuned for reading at a counter.
+   Still derived entirely from the café's two brand colours. Dark mode sets
+   its own tokens with a more specific selector and is not affected. */
+
+:root {
+  /* Ink: close to neutral, so the brand colour is left to mean something. */
+  --text: color-mix(in srgb, var(--brand-primary) 12%, #1b1d22);
+  --text-muted: color-mix(in srgb, var(--brand-primary) 18%, #4d535e);
+  --text-h: color-mix(in srgb, var(--brand-primary) 40%, #0e1116);
+  --text-heading: var(--text-h);
+
+  /* A visibly tinted ground, so white cards stand off it without needing a
+     heavy shadow. */
+  --bg: color-mix(in srgb, var(--brand-primary) 7%, #f7f8fa);
+  --surface-raised: color-mix(in srgb, var(--brand-primary) 6%, #fff);
+  --border: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  --accent-soft: color-mix(in srgb, var(--brand-primary) 14%, #fff);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--brand-primary) 10%, transparent),
+    0 8px 24px color-mix(in srgb, var(--brand-primary) 9%, transparent);
+}
+
+/* ── Where you are ─────────────────────────────────────────────────────── */
+:root:not([data-theme='dark']) .side-nav-links a {
+  color: var(--text);
+}
+:root:not([data-theme='dark']) .side-nav-links a:hover {
+  background: var(--accent-soft);
+  color: var(--primary-dark);
+}
+:root:not([data-theme='dark']) .side-nav-links a.active,
+:root:not([data-theme='dark']) .side-nav-links a:has(.nav-pending) {
+  background: linear-gradient(135deg, var(--accent), var(--primary-deep));
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--brand-primary) 30%, transparent);
+}
+/* A strip of the second brand colour, so the pair reads as one identity. */
+.side-nav-links a.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand-secondary);
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────── */
+:root:not([data-theme='dark']) table thead th {
+  color: var(--primary-dark);
+  background: var(--accent-soft);
+}
+
+/* ── The one button that finishes the job ──────────────────────────────── */
+button.primary:not(:disabled) {
+  background-image: linear-gradient(135deg, var(--accent), var(--primary-deep));
+}

@@ -1,6 +1,8 @@
 import { cache } from 'react'
+import { cookies } from 'next/headers'
 import './globals.css'
 import { AuthProvider } from '@/context/AuthContext.jsx'
+import { LanguageProvider } from '@/context/LanguageContext.jsx'
 import { ToastProvider } from '@/context/ToastContext.jsx'
 import { BrandingProvider } from '@/context/BrandingContext.jsx'
 import AppShell from '@/components/AppShell.jsx'
@@ -59,6 +61,8 @@ const loadBranding = cache(async () => {
 
 export default async function RootLayout({ children }) {
   const branding = await loadBranding()
+  // The device's language choice (context/LanguageContext.jsx).
+  const lang = (await cookies()).get('pos-lang')?.value === 'ur' ? 'ur' : 'en'
 
   return (
     // The café's own language and writing direction.
@@ -73,7 +77,7 @@ export default async function RootLayout({ children }) {
     // data-theme and data-nav before React hydrates, so the client tree carries an
     // attribute the server render did not. That one-attribute difference is
     // expected and must not be reported as a mismatch.
-    <html lang={branding.locale} dir={branding.direction} suppressHydrationWarning>
+    <html lang={lang === 'ur' ? 'ur' : branding.locale} dir={lang === 'ur' ? 'rtl' : branding.direction} suppressHydrationWarning>
       <body suppressHydrationWarning>
         {/* Applies the saved light/dark choice and the navigation layout to
             <html> before first paint, so a device never flashes the wrong
@@ -92,6 +96,7 @@ export default async function RootLayout({ children }) {
             which remains the product's own palette and the fallback. */}
         <style>{brandingCssVars(branding)}</style>
         <BrandingProvider branding={branding}>
+          <LanguageProvider initialLang={lang} baseLocale={branding.locale} baseDirection={branding.direction}>
           <AuthProvider>
             <ToastProvider>
               {/* Inside AuthProvider because the screens worth caching are the
@@ -101,6 +106,7 @@ export default async function RootLayout({ children }) {
               <Toaster />
             </ToastProvider>
           </AuthProvider>
+          </LanguageProvider>
         </BrandingProvider>
       </body>
     </html>

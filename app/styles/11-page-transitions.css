@@ -1,0 +1,40 @@
+/* 11-page-transitions.css — a screen arriving.
+
+   CSS only: the animation plays when a page's element is first put in the
+   document, which is what a route change does. Nothing is remounted to get it,
+   so carts and drafts held by layouts survive.
+
+   `backwards`, not `both`: a transform left on after the animation would trap
+   every position: fixed child (modals, the phone order sheet) inside the page. */
+
+.app-main > :not(.impersonation-banner, .foot, .route-loading),
+.app > :not(.route-loading),
+.tenant-tab-body > :not(.route-loading) {
+  animation: page-enter 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+/* The tile tills pin things to the screen edge, so they only fade. */
+.app-main > .qo {
+  animation-name: page-fade;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main > :not(.impersonation-banner, .foot, .route-loading),
+  .app > :not(.route-loading),
+  .tenant-tab-body > :not(.route-loading) {
+    animation: none;
+  }
+}

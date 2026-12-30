@@ -41,7 +41,6 @@ export default function ExpenseAddPage() {
         <div>
           <p className="muted small team-detail-kicker">Add expense</p>
           <h2>New expense</h2>
-          <p className="muted small">Amounts are in PKR. Choose which business this expense belongs to.</p>
         </div>
         <Link href="/expenses" className="ghost sm">Cancel</Link>
       </div>

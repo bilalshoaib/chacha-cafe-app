@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useT } from '@/context/LanguageContext.jsx'
 
 /**
  * Light / dark surface switch, kept in the sidebar footer.
@@ -16,6 +17,7 @@ import { useEffect, useState } from 'react'
 const STORAGE_KEY = 'pos-theme'
 
 export default function ThemeToggle() {
+  const t = useT()
   const [mounted, setMounted] = useState(false)
   const [theme, setTheme] = useState('light')
 
@@ -56,7 +58,7 @@ export default function ThemeToggle() {
     >
       <span className="side-nav-theme-icon" aria-hidden="true">{dark ? '☀' : '☾'}</span>
       {/* Its own element so the top bar can show the icon alone. */}
-      <span className="side-nav-theme-label">{dark ? 'Light mode' : 'Dark mode'}</span>
+      <span className="side-nav-theme-label">{t(dark ? 'Light mode' : 'Dark mode')}</span>
     </button>
   )
 }

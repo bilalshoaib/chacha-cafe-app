@@ -8,7 +8,7 @@ import {
   parseCostPrice,
   parseItemDescription,
 } from '@/lib/repositories/menuRepository'
-import { parseMenuItemBusinessType } from '@/lib/businessTypes'
+import { resolveItemCounter } from '@/lib/businessTypes'
 
 export async function PATCH(request, { params }) {
   const ctx = await requireTenant()
@@ -31,8 +31,8 @@ export async function PATCH(request, { params }) {
   }
   if (category !== undefined) item.category = normalizeCategory(category)
   if (body.businessType !== undefined) {
-    const bt = parseMenuItemBusinessType(body.businessType, item)
-    if (bt === null) return NextResponse.json({ error: 'businessType must be cafe, burger, or both.' }, { status: 400 })
+    const bt = resolveItemCounter(body.businessType, menu.brands, item)
+    if (bt === null) return NextResponse.json({ error: 'Choose which business sells this item.' }, { status: 400 })
     item.businessType = bt
   }
   if (price !== undefined) {

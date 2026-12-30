@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useOrders } from '@/context/OrdersContext.jsx'
-import { useBranding, useMoney } from '@/context/BrandingContext.jsx'
+import { useBranding, useCurrencySymbol, useMoney } from '@/context/BrandingContext.jsx'
 import { useToast } from '@/context/ToastContext.jsx'
 import { dealBusinessType, itemMatchesBusiness } from '@/constants/businessTypes.js'
 import { buildCategoryTabs, formatItemExtras, categoryIcon, categoryColor } from '@/utils/formatting.js'
@@ -44,6 +44,7 @@ function buildMenuBoardSections(items, business, categories) {
 
 export default function MenuBoardPage() {
   const money = useMoney()
+  const currency = useCurrencySymbol()
   const branding = useBranding()
   const { menu, loading } = useOrders()
   // More than one counter is the only reason to show a counter filter at all.
@@ -65,7 +66,12 @@ export default function MenuBoardPage() {
     })
   }, [activeDeals, business, menu.items])
 
-  const ribbonLabel = business === 'burger' ? 'Burger' : business === 'cafe' ? 'Cafe' : 'Burger & Cafe'
+  const counterLabel = (slug) => (slug === 'cafe' ? 'Cafe' : slug === 'burger' ? 'Burger' : menu.brands?.find((b) => b.slug === slug)?.name)
+  const ribbonLabel = !hasCounters
+    ? branding.name ?? ''
+    : business === 'all'
+      ? [...menu.brands].sort((a, b) => a.slug.localeCompare(b.slug)).map((b) => counterLabel(b.slug)).join(' & ')
+      : counterLabel(business) ?? ''
   const hasContent = sections.length > 0 || visibleDeals.length > 0
   const gridDeals = visibleDeals.length > 1 ? visibleDeals.slice(0, -1) : visibleDeals
   const featuredDeal = visibleDeals.length > 1 ? visibleDeals[visibleDeals.length - 1] : null
@@ -270,7 +276,7 @@ export default function MenuBoardPage() {
               <div className="menu-board-contact-strip">
                 <span>📞 {SHOP_PHONE}</span>
                 <span className="menu-board-contact-sep">·</span>
-                <span>Prices in PKR — menu may change without notice</span>
+                <span>Prices in {currency} — menu may change without notice</span>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireTenant } from '@/lib/session'
 import { loadMenu, saveMenu, parseDealIncludes } from '@/lib/repositories/menuRepository'
-import { dealBusinessType, itemMatchesBusiness, normalizeBusinessType, businessTypeLabel } from '@/lib/businessTypes'
+import { dealBusinessType, itemMatchesBusiness, parseDealSplits, resolveCounter } from '@/lib/businessTypes'
 
 function validateDealIncludes(menu, includes, businessType) {
   const parsed = parseDealIncludes(includes, new Set(menu.items.map((i) => i.id)))
@@ -11,7 +11,7 @@ function validateDealIncludes(menu, includes, businessType) {
   for (const inc of parsed.includes) {
     const item = menu.items.find((i) => i.id === inc.itemId)
     if (item && businessType !== 'combined' && !itemMatchesBusiness(item, businessType)) {
-      return { error: `Included item "${item.name}" is not available for ${businessTypeLabel(businessType)}.` }
+      return { error: `Included item "${item.name}" is not available for ${menu.brands.find((b) => b.slug === businessType)?.name ?? businessType}.` }
     }
   }
   return parsed
@@ -28,7 +28,7 @@ export async function PATCH(request, { params }) {
 
   const deal = menu.deals[idx]
   const body = await request.json().catch(() => ({}))
-  const { name, price, includes, businessType, cafeSplit, burgerSplit } = body
+  const { name, price, includes, businessType, splits } = body
 
   if (name !== undefined) {
     if (!name || typeof name !== 'string' || !String(name).trim()) {
@@ -38,34 +38,27 @@ export async function PATCH(request, { params }) {
   }
 
   const incomingBt = businessType !== undefined
-    ? (String(businessType).toLowerCase() === 'combined' ? 'combined' : normalizeBusinessType(businessType))
+    ? (String(businessType).toLowerCase() === 'combined' ? 'combined' : resolveCounter(businessType, menu.brands))
     : null
   if (businessType !== undefined) {
-    if (!incomingBt) return NextResponse.json({ error: 'businessType must be cafe, burger, or combined.' }, { status: 400 })
+    if (!incomingBt) return NextResponse.json({ error: 'Choose which business this deal belongs to.' }, { status: 400 })
     deal.businessType = incomingBt
   }
 
   const effectiveBt = deal.businessType === 'combined' ? 'combined' : dealBusinessType(deal, menu.items)
 
   if (effectiveBt === 'combined') {
-    if (price !== undefined || cafeSplit !== undefined || burgerSplit !== undefined) {
+    if (price !== undefined || splits !== undefined) {
       const newPrice = price !== undefined ? Number(price) : deal.price
-      const newCafe = cafeSplit !== undefined ? Number(cafeSplit) : deal.cafeSplit ?? 0
-      const newBurger = burgerSplit !== undefined ? Number(burgerSplit) : deal.burgerSplit ?? 0
       if (!Number.isFinite(newPrice) || newPrice <= 0) return NextResponse.json({ error: 'price must be a positive number' }, { status: 400 })
-      if (!Number.isFinite(newCafe) || newCafe < 0 || !Number.isFinite(newBurger) || newBurger < 0) {
-        return NextResponse.json({ error: 'cafeSplit and burgerSplit must be non-negative numbers.' }, { status: 400 })
-      }
-      if (Math.abs(Math.round((newCafe + newBurger) * 100) / 100 - Math.round(newPrice * 100) / 100) > 0.01) {
-        return NextResponse.json({ error: 'cafeSplit + burgerSplit must equal the bundle price.' }, { status: 400 })
-      }
-      deal.price = Math.round(newPrice * 100) / 100
-      deal.cafeSplit = Math.round(newCafe * 100) / 100
-      deal.burgerSplit = Math.round(newBurger * 100) / 100
+      const rounded = Math.round(newPrice * 100) / 100
+      const parsed = parseDealSplits(splits ?? deal.splits, menu.brands, rounded)
+      if (parsed.error) return NextResponse.json({ error: parsed.error }, { status: 400 })
+      deal.price = rounded
+      deal.splits = parsed.splits
     }
   } else {
-    delete deal.cafeSplit
-    delete deal.burgerSplit
+    delete deal.splits
     if (price !== undefined) {
       const p = Number(price)
       if (!Number.isFinite(p) || p <= 0) return NextResponse.json({ error: 'price must be a positive number' }, { status: 400 })

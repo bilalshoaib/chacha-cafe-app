@@ -1,0 +1,154 @@
+/* 12-fields.css — how every field and dropdown looks, in one place.
+   Loads last so it wins over the per-screen rules. It sets the look (edge,
+   fill, hover, focus) and leaves padding and width to each screen, because
+   several fields make room inside for a currency, a % or an icon.
+
+   Borderless inputs that sit inside their own framed box are left alone. */
+
+:root {
+  --field-edge: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  --field-edge-hover: color-mix(in srgb, var(--brand-primary) 48%, transparent);
+  --field-ring: 0 0 0 4px color-mix(in srgb, var(--brand-primary) 16%, transparent);
+}
+
+:root body :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], .qo-search input) {
+  border: 1.5px solid var(--field-edge);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--text-h);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--brand-primary) 8%, transparent);
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+:root body :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], .qo-search input):hover:not(:disabled, :focus) {
+  border-color: var(--field-edge-hover);
+}
+
+:root body :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], .qo-search input):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--field-ring);
+}
+
+:root body :is(input, select, textarea):disabled {
+  background-color: var(--surface-raised);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+:root body :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+/* Fields filled in as forms get a comfortable height. Table cells do not. */
+:root body :is(.field, .pf-field) :is(input, select):not([type='checkbox'], [type='radio'], [type='color'], [type='file']) {
+  min-height: 2.75rem;
+}
+
+:root body :is(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--accent);
+}
+
+/* ── Dropdowns ─────────────────────────────────────────────────────────── */
+:where(select) {
+  padding: 0.55rem 0.75rem;
+}
+:root body select {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Browsers that let the opened list be styled (Chrome, Edge). Elsewhere the
+   closed field still matches and the list is the system's own. */
+@supports (appearance: base-select) {
+  :root body select,
+  :root body select::picker(select) {
+    appearance: base-select;
+  }
+
+  :root body select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+  }
+
+  :root body select::picker-icon {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-inline-end: 0.2rem;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.18s;
+  }
+  :root body select:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  :root body select::picker(select) {
+    margin-block: 0.35rem;
+    padding: 0.35rem;
+    max-height: 18rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  :root body select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-h);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  :root body select option:hover,
+  :root body select option:focus-visible {
+    outline: none;
+    background: var(--accent-soft);
+  }
+  :root body select option:checked {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  :root body select option::checkmark {
+    order: 1;
+  }
+}
+
+/* ── The two pickers built by hand ─────────────────────────────────────── */
+.deal-picker-trigger:hover:not(:disabled),
+.deal-picker-trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.deal-picker-trigger[aria-expanded='true'] {
+  box-shadow: var(--field-ring);
+}
+
+.item-autocomplete-list,
+.deal-picker-panel {
+  padding: 0.35rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.item-autocomplete-list li {
+  border-bottom: 0;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root body :is(input, select, textarea),
+  :root body select::picker-icon {
+    transition: none;
+  }
+}

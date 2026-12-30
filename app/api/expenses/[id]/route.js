@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { requireTenant } from '@/lib/session'
 import { getExpenseById, saveExpenses, deleteExpenseById } from '@/lib/repositories/expensesRepository'
-import { normalizeBusinessType } from '@/lib/businessTypes'
+import { listBrands } from '@/lib/repositories/menuRepository'
+import { resolveCounter } from '@/lib/businessTypes'
 
 function roundMoney(n) {
   return Math.round(Number(n) * 100) / 100
@@ -54,8 +55,8 @@ export async function PATCH(request, { params }) {
     next.spentAt = d.toISOString()
   }
   if (body.businessType !== undefined) {
-    const bt = normalizeBusinessType(body.businessType)
-    if (!bt) return NextResponse.json({ error: 'businessType must be cafe or burger.' }, { status: 400 })
+    const bt = resolveCounter(body.businessType, await listBrands(ctx))
+    if (!bt) return NextResponse.json({ error: 'Choose which business this expense belongs to.' }, { status: 400 })
     next.businessType = bt
   }
 

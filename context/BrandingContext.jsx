@@ -44,6 +44,16 @@ export function useMoney() {
 }
 
 /**
+ * The café's currency as a short mark — "Rs", "$", "£" — for the label or the
+ * inside of a money field. Taken from the formatter prices use, so the two
+ * always agree.
+ */
+export function useCurrencySymbol() {
+  const money = useMoney()
+  return useMemo(() => money(0).replace(/[\d.,\s\u00a0\u202f-]+/g, ''), [money])
+}
+
+/**
  * The café's language, and the date formatter that goes with it.
  *
  * Separate from useMoney because a screen that shows timestamps and no prices

@@ -39,6 +39,12 @@ function includesFromQtyMap(qtyById, unitPriceById = {}) {
     .map(([itemId, qty]) => ({ itemId, qty, unitPrice: unitPriceById[itemId] ?? '' }))
 }
 
+/** The bundle price the portions add up to, or 0 with fewer than two filled. */
+function sumSplits(splits) {
+  const amounts = Object.values(splits).map(Number).filter((n) => Number.isFinite(n) && n > 0)
+  return amounts.length < 2 ? 0 : Math.round(amounts.reduce((a, b) => a + b, 0) * 100) / 100
+}
+
 export default function DealsPage() {
   const money = useMoney()
   const { menu, loading, refreshAll, setError } = useOrders()
@@ -52,8 +58,7 @@ export default function DealsPage() {
   const [addOpen, setAddOpen] = useState(false)
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
-  const [cafeSplit, setCafeSplit] = useState('')
-  const [burgerSplit, setBurgerSplit] = useState('')
+  const [splits, setSplits] = useState({})
   const [dealBusiness, setDealBusiness] = useState('cafe')
   const [qtyById, setQtyById] = useState({})
   const [unitPriceById, setUnitPriceById] = useState({})
@@ -63,8 +68,7 @@ export default function DealsPage() {
   const [editingDeal, setEditingDeal] = useState(null)
   const [editName, setEditName] = useState('')
   const [editPrice, setEditPrice] = useState('')
-  const [editCafeSplit, setEditCafeSplit] = useState('')
-  const [editBurgerSplit, setEditBurgerSplit] = useState('')
+  const [editSplits, setEditSplits] = useState({})
   const [editBusiness, setEditBusiness] = useState('cafe')
   const [editQtyById, setEditQtyById] = useState({})
   const [editUnitPriceById, setEditUnitPriceById] = useState({})
@@ -116,9 +120,8 @@ export default function DealsPage() {
     setCreateError('')
     setName('')
     setPrice('')
-    setCafeSplit('')
-    setBurgerSplit('')
-    setDealBusiness('cafe')
+    setSplits({})
+    setDealBusiness(menu.brands?.[0]?.slug ?? 'cafe')
     setQtyById({})
     setUnitPriceById({})
     setAddOpen(true)
@@ -131,15 +134,8 @@ export default function DealsPage() {
     setEditingDeal(deal)
     setEditName(deal.name ?? '')
     setEditBusiness(dealBusinessType(deal, menu.items))
-    if (deal.businessType === 'combined') {
-      setEditCafeSplit(String(deal.cafeSplit ?? ''))
-      setEditBurgerSplit(String(deal.burgerSplit ?? ''))
-      setEditPrice(String(deal.price ?? ''))
-    } else {
-      setEditPrice(String(deal.price ?? ''))
-      setEditCafeSplit('')
-      setEditBurgerSplit('')
-    }
+    setEditPrice(String(deal.price ?? ''))
+    setEditSplits(Object.fromEntries(Object.entries(deal.splits ?? {}).map(([slug, n]) => [slug, String(n)])))
     const q = {}
     const p = {}
     for (const inc of deal.includes ?? []) {
@@ -160,14 +156,11 @@ export default function DealsPage() {
     if (!name.trim()) { setCreateError('Enter a deal name.'); return }
     if (!includes.length) { setCreateError('Select at least one menu item with quantity ≥ 1.'); return }
     if (dealBusiness === 'combined') {
-      const c = Number(cafeSplit); const b = Number(burgerSplit)
-      if (!Number.isFinite(c) || c <= 0 || !Number.isFinite(b) || b <= 0) {
-        setCreateError('Enter valid Cafe and Burger portion amounts.'); return
-      }
-      const total = Math.round((c + b) * 100) / 100
+      const total = sumSplits(splits)
+      if (!total) { setCreateError('Enter a portion for at least two businesses.'); return }
       setCreateError(''); setCreating(true)
       try {
-        await api.createDeal({ name: name.trim(), price: total, cafeSplit: c, burgerSplit: b, includes, businessType: 'combined' })
+        await api.createDeal({ name: name.trim(), price: total, splits, includes, businessType: 'combined' })
         await refreshAll()
         setAddOpen(false)
         toast.success('Deal created')
@@ -222,13 +215,12 @@ export default function DealsPage() {
     setEditSaving(true); setEditError(''); setError('')
     try {
       if (editBusiness === 'combined') {
-        const c = Number(editCafeSplit); const b = Number(editBurgerSplit)
-        if (!Number.isFinite(c) || c <= 0 || !Number.isFinite(b) || b <= 0) {
-          setEditError('Enter valid Cafe and Burger portion amounts.')
+        const total = sumSplits(editSplits)
+        if (!total) {
+          setEditError('Enter a portion for at least two businesses.')
           setEditSaving(false); return
         }
-        const total = Math.round((c + b) * 100) / 100
-        await api.updateDeal(editingDeal.id, { name: editName.trim(), price: total, cafeSplit: c, burgerSplit: b, includes, businessType: 'combined' })
+        await api.updateDeal(editingDeal.id, { name: editName.trim(), price: total, splits: editSplits, includes, businessType: 'combined' })
       } else {
         const p = Number(editPrice)
         if (!Number.isFinite(p) || p <= 0) {
@@ -364,7 +356,7 @@ export default function DealsPage() {
                     <div className="saved-deal-head">
                       <div className="saved-deal-head-main">
                         <span className="saved-deal-name">{deal.name}</span>
-                        <BusinessTypeBadge type={bt} />
+                        <BusinessTypeBadge type={bt} brands={menu.brands} />
                         {isArchived && <span className="badge badge-muted">Archived</span>}
                       </div>
                       <div className="saved-deal-head-actions">
@@ -372,7 +364,7 @@ export default function DealsPage() {
                           <span className="saved-deal-price">{money(deal.price)}</span>
                           {bt === 'combined' ? (
                             <span className="saved-deal-split muted small">
-                              Cafe {money(deal.cafeSplit ?? 0)} · Burger {money(deal.burgerSplit ?? 0)}
+                              {(menu.brands ?? []).map((b) => `${b.name} ${money(deal.splits?.[b.slug] ?? 0)}`).join(' · ')}
                             </span>
                           ) : null}
                         </div>
@@ -428,8 +420,7 @@ export default function DealsPage() {
           onBusinessChange={() => { setQtyById({}); setUnitPriceById({}) }}
           name={name} setName={setName}
           price={price} setPrice={setPrice}
-          cafeSplit={cafeSplit} setCafeSplit={setCafeSplit}
-          burgerSplit={burgerSplit} setBurgerSplit={setBurgerSplit}
+          splits={splits} setSplits={setSplits}
           qtyById={qtyById} setQty={(id, q) => setQty(setQtyById, id, q)}
           unitPriceById={unitPriceById} setUnitPrice={(id, v) => setUnitPriceById((prev) => ({ ...prev, [id]: v }))}
           categorySections={createCategorySections}
@@ -459,8 +450,7 @@ export default function DealsPage() {
               onBusinessChange={() => { setEditQtyById({}); setEditUnitPriceById({}) }}
               name={editName} setName={setEditName}
               price={editPrice} setPrice={setEditPrice}
-              cafeSplit={editCafeSplit} setCafeSplit={setEditCafeSplit}
-              burgerSplit={editBurgerSplit} setBurgerSplit={setEditBurgerSplit}
+              splits={editSplits} setSplits={setEditSplits}
               qtyById={editQtyById} setQty={(id, q) => setQty(setEditQtyById, id, q)}
               unitPriceById={editUnitPriceById} setUnitPrice={(id, v) => setEditUnitPriceById((prev) => ({ ...prev, [id]: v }))}
               categorySections={editCategorySections}

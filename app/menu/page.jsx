@@ -129,7 +129,7 @@ export default function MenuItemsPage() {
     setAddSize('')
     setAddFlavour('')
     setAddDescription('')
-    setAddBusinessType('cafe')
+    setAddBusinessType(menu.brands?.[0]?.slug ?? 'cafe')
     setAddOpen(true)
   }
 
@@ -362,7 +362,7 @@ export default function MenuItemsPage() {
                     </label>
                     <div className="menu-item-admin-main">
                       <strong className="menu-item-admin-name">{item.name}</strong>
-                      <BusinessTypeBadge type={itemBusinessType(item)} className="menu-item-business-badge" />
+                      <BusinessTypeBadge type={itemBusinessType(item)} brands={menu.brands} className="menu-item-business-badge" />
                       {extras ? <span className="muted small"> · {extras}</span> : null}
                       <span className="muted small">
                         {' '}

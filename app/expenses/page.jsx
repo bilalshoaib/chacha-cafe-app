@@ -144,7 +144,7 @@ export default function ExpensesListPage() {
                 {expenses.map((row) => (
                   <tr key={row.id}>
                     <td className="cell-card-title"><Link href={`/expenses/${row.id}`} className="team-row-link">{row.title}</Link></td>
-                    {hasCounters ? <td data-label="Counter"><BusinessTypeBadge type={expenseBusinessType(row)} /></td> : null}
+                    {hasCounters ? <td data-label="Counter"><BusinessTypeBadge type={expenseBusinessType(row)} brands={menu.brands} /></td> : null}
                     <td className="muted" data-label="Date">{formatDateTime(row.spentAt || row.createdAt)}</td>
                     <td data-label="Category">{expenseCategoryLabel(row.category)}</td>
                     <td className="num" data-label="Amount">{money(row.amount)}</td>

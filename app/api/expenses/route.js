@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { requireTenant } from '@/lib/session'
 import { findExpenses, saveExpenses } from '@/lib/repositories/expensesRepository'
-import { normalizeBusinessType } from '@/lib/businessTypes'
+import { listBrands } from '@/lib/repositories/menuRepository'
+import { resolveCounter } from '@/lib/businessTypes'
+import { normalizeReportBusiness } from '@/lib/reports'
 import { randomUUID } from 'crypto'
 
 function roundMoney(n) {
@@ -32,7 +34,7 @@ export async function GET(request) {
   const list = await findExpenses(ctx, {
     from: from ? from.toISOString() : null,
     to: to ? to.toISOString() : null,
-    businessType: normalizeBusinessType(searchParams.get('businessType')),
+    businessType: normalizeReportBusiness(searchParams.get('businessType')),
   })
 
   const total = roundMoney(list.reduce((s, e) => s + Number(e.amount || 0), 0))
@@ -55,8 +57,8 @@ export async function POST(request) {
   const spentAt = body.spentAt == null || body.spentAt === '' ? new Date() : new Date(body.spentAt)
   if (Number.isNaN(spentAt.getTime())) return NextResponse.json({ error: 'Invalid spent date.' }, { status: 400 })
 
-  const bt = normalizeBusinessType(body.businessType)
-  if (!bt) return NextResponse.json({ error: 'businessType must be cafe or burger.' }, { status: 400 })
+  const bt = resolveCounter(body.businessType, await listBrands(ctx))
+  if (!bt) return NextResponse.json({ error: 'Choose which business this expense belongs to.' }, { status: 400 })
 
   const expense = {
     id: `e-${randomUUID().slice(0, 8)}`,

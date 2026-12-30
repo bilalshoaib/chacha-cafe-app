@@ -8,6 +8,7 @@ import { discountPartsOf } from '@/lib/pricing.js'
 import { MAX_TABLE_NUMBER } from '@/lib/tableNumber.js'
 import { useOrders } from '@/context/OrdersContext.jsx'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 
 /**
@@ -35,6 +36,7 @@ const ALL_KEY = '__all'
 
 export default function QuickOrderPage() {
   const money = useMoney()
+  const tr = useT()
   const {
     menu,
     categoryTabs,
@@ -145,7 +147,7 @@ export default function QuickOrderPage() {
       kind: 'deal',
       id: d.id,
       name: d.name,
-      sub: `${d.includes?.length ?? 0} item${d.includes?.length === 1 ? '' : 's'} bundle`,
+      sub: tr(d.includes?.length === 1 ? '{n} item bundle' : '{n} items bundle', { n: d.includes?.length ?? 0 }),
       price: d.price,
       icon: '🔥',
       color: null,
@@ -183,7 +185,7 @@ export default function QuickOrderPage() {
     if (category === DEALS_KEY) return dealTiles
     if (category === ALL_KEY) return [...dealTiles, ...itemTiles]
     return itemTiles.filter((t) => t.group === category)
-  }, [deals, menu.items, menu.categories, category, query, groupOf])
+  }, [deals, menu.items, menu.categories, category, query, groupOf, tr])
 
   const lines = activeOrder?.lines ?? []
 
@@ -247,10 +249,10 @@ export default function QuickOrderPage() {
     return (
       <main className="qo qo--handoff">
         <section className="card order-card order-handoff">
-          <SkeletonStatus label="Opening invoice…" />
+          <SkeletonStatus label={tr('Opening invoice…')} />
           <div className="order-handoff-spinner" aria-hidden="true" />
-          <h2>Invoice created</h2>
-          <p className="muted">Opening invoice {openingInvoiceId}…</p>
+          <h2>{tr('Invoice created')}</h2>
+          <p className="muted">{tr('Opening invoice {id}…', { id: openingInvoiceId })}</p>
         </section>
       </main>
     )
@@ -266,15 +268,15 @@ export default function QuickOrderPage() {
 
       <header className="qo-top">
         <div className="qo-top-title">
-          <h2>Quick order</h2>
-          <Link href="/orders" className="qo-switch">Classic view →</Link>
+          <h2>{tr('Quick order')}</h2>
+          <Link href="/orders" className="qo-switch">{tr('Classic view →')}</Link>
         </div>
         <label className="qo-search">
           <span aria-hidden="true">🔍</span>
           <input
             ref={searchRef}
             type="search"
-            placeholder="Search name or price  ( / )"
+            placeholder={tr('Search name or price  ( / )')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -288,7 +290,7 @@ export default function QuickOrderPage() {
                 setSearch('')
               }
             }}
-            aria-label="Search menu"
+            aria-label={tr('Search menu')}
           />
         </label>
       </header>
@@ -296,7 +298,7 @@ export default function QuickOrderPage() {
       {error ? <p className="banner error qo-error" role="alert">{error}</p> : null}
 
       <div className="qo-body">
-        <nav className="qo-rail" aria-label="Categories">
+        <nav className="qo-rail" aria-label={tr('Categories')}>
           {rail.map((r) => (
             <button
               key={r.key}
@@ -306,7 +308,7 @@ export default function QuickOrderPage() {
               aria-pressed={!query && category === r.key}
             >
               <span className="qo-rail-icon" aria-hidden="true">{r.icon}</span>
-              <span className="qo-rail-label">{r.label}</span>
+              <span className="qo-rail-label">{tr(r.label)}</span>
               <span className="qo-rail-count">{r.count}</span>
             </button>
           ))}
@@ -314,10 +316,10 @@ export default function QuickOrderPage() {
 
         <section className="qo-menu" aria-label="Menu">
           {loading ? (
-            <div className="qo-empty"><SkeletonStatus label="Loading menu…" />Loading menu…</div>
+            <div className="qo-empty"><SkeletonStatus label={tr('Loading menu…')} />{tr('Loading menu…')}</div>
           ) : tiles.length === 0 ? (
             <div className="qo-empty">
-              {query ? <>Nothing on the menu matches “{search.trim()}”.</> : <>Nothing in this category yet.</>}
+              {query ? tr('Nothing on the menu matches “{query}”.', { query: search.trim() }) : tr('Nothing in this category yet.')}
             </div>
           ) : (
             <ul className="qo-grid">
@@ -334,7 +336,7 @@ export default function QuickOrderPage() {
                       disabled={!activeOrder}
                       aria-label={`Add ${t.name}, ${money(t.price)}${n ? `, ${n} on order` : ''}`}
                     >
-                      {t.kind === 'deal' ? <span className="qo-tile-ribbon">DEAL</span> : null}
+                      {t.kind === 'deal' ? <span className="qo-tile-ribbon">{tr('DEAL')}</span> : null}
                       {n ? <span className="qo-tile-qty">{n}</span> : null}
                       <span className="qo-tile-icon" aria-hidden="true">{t.icon}</span>
                       <span className="qo-tile-name">{t.name}</span>
@@ -350,23 +352,23 @@ export default function QuickOrderPage() {
 
         {ticketOpen ? <div className="qo-scrim" onClick={() => setTicketOpen(false)} aria-hidden="true" /> : null}
 
-        <aside className={`qo-ticket${ticketOpen ? ' is-open' : ''}`} aria-label="Current order">
+        <aside className={`qo-ticket${ticketOpen ? ' is-open' : ''}`} aria-label={tr('Current order')}>
           <div className="qo-ticket-head">
             <div>
-              <div className="qo-ticket-title">Your order</div>
+              <div className="qo-ticket-title">{tr('Your order')}</div>
               <div className="qo-ticket-sub">
-                {itemCount ? `${itemCount} item${itemCount === 1 ? '' : 's'}` : 'Tap the menu to add'}
+                {itemCount ? tr(itemCount === 1 ? '{n} item' : '{n} items', { n: itemCount }) : tr('Tap the menu to add')}
               </div>
             </div>
             <div className="qo-ticket-head-actions">
               {lines.length ? (
-                <button type="button" className="ghost danger sm" onClick={clearTicket}>Clear</button>
+                <button type="button" className="ghost danger sm" onClick={clearTicket}>{tr('Clear')}</button>
               ) : null}
-              <button type="button" className="ghost sm qo-ticket-close" onClick={() => setTicketOpen(false)} aria-label="Close order">✕</button>
+              <button type="button" className="ghost sm qo-ticket-close" onClick={() => setTicketOpen(false)} aria-label={tr('Close order')}>✕</button>
             </div>
           </div>
 
-          <div className="qo-types" role="radiogroup" aria-label="Order type">
+          <div className="qo-types" role="radiogroup" aria-label={tr('Order type')}>
             {ORDER_TYPES.map(({ value, label, icon }) => (
               <button
                 key={value}
@@ -376,7 +378,7 @@ export default function QuickOrderPage() {
                 className={`qo-type${orderType === value ? ' is-active' : ''}`}
                 onClick={() => setOrderType(value)}
               >
-                <span aria-hidden="true">{icon}</span> {label}
+                <span aria-hidden="true">{icon}</span> {tr(label)}
               </button>
             ))}
           </div>
@@ -385,7 +387,7 @@ export default function QuickOrderPage() {
             {lines.length === 0 ? (
               <li className="qo-lines-empty">
                 <span aria-hidden="true">🧾</span>
-                Nothing on the ticket yet.
+                {tr('Nothing on the ticket yet.')}
               </li>
             ) : lines.map((line) => {
               const extras = line.kind === 'item' ? formatItemExtras(line) : ''
@@ -403,11 +405,11 @@ export default function QuickOrderPage() {
                     </div>
                     <button type="button" className="qo-line-name" onClick={() => toggleLine(line)} aria-expanded={open}>
                       <span>
-                        {line.kind === 'deal' ? <span className="qo-line-tag">Deal</span> : null}
+                        {line.kind === 'deal' ? <span className="qo-line-tag">{tr('Deal')}</span> : null}
                         {line.name}
                       </span>
                       {extras ? <span className="qo-line-extras">{extras}</span> : null}
-                      <span className="qo-line-each">{money(line.unitPrice)} each</span>
+                      <span className="qo-line-each">{tr('{price} each', { price: money(line.unitPrice) })}</span>
                     </button>
                     <div className="qo-line-total">
                       {money(line.lineTotal)}
@@ -417,10 +419,10 @@ export default function QuickOrderPage() {
                   {open ? (
                     <div className="qo-line-edit">
                       {unitDiscount > 0 ? (
-                        <p className="muted small">Discount of {money(unitDiscount)} per item, set on the classic screen.</p>
+                        <p className="muted small">{tr('Discount of {amount} per item, set on the classic screen.', { amount: money(unitDiscount) })}</p>
                       ) : (
                         <label className="qo-line-discount">
-                          <span>Discount on this row</span>
+                          <span>{tr('Discount on this row')}</span>
                           <input
                             type="number"
                             min={0}
@@ -438,7 +440,7 @@ export default function QuickOrderPage() {
                         </label>
                       )}
                       <button type="button" className="ghost danger sm" onClick={() => { removeLine(line.id); setExpandedLine(null) }}>
-                        Remove
+                        {tr('Remove')}
                       </button>
                     </div>
                   ) : null}
@@ -450,18 +452,18 @@ export default function QuickOrderPage() {
           <div className="qo-extras">
             {orderType !== 'delivery' ? (
               <label className="qo-field">
-                <span>🪑 Table</span>
+                <span>🪑 {tr('Table')}</span>
                 <input
                   value={tableNumber}
                   onChange={(e) => setTableNumber(e.target.value)}
-                  placeholder="Optional"
+                  placeholder={tr('Optional')}
                   maxLength={MAX_TABLE_NUMBER}
                   autoComplete="off"
                 />
               </label>
             ) : (
               <label className="qo-field">
-                <span>🛵 Delivery</span>
+                <span>🛵 {tr('Delivery')}</span>
                 <input
                   type="number"
                   min={0}
@@ -474,11 +476,11 @@ export default function QuickOrderPage() {
               </label>
             )}
             <label className="qo-field">
-              <span>📝 Note</span>
+              <span>📝 {tr('Note')}</span>
               <input
                 value={customerNote}
                 onChange={(e) => setCustomerNote(e.target.value)}
-                placeholder="Allergy, pickup time…"
+                placeholder={tr('Allergy, pickup time…')}
                 maxLength={200}
               />
             </label>
@@ -488,24 +490,24 @@ export default function QuickOrderPage() {
             {showBreakdown ? (
               <>
                 <div className="qo-total-row">
-                  <span>Subtotal</span>
+                  <span>{tr('Subtotal')}</span>
                   {/* Inclusive pricing: line totals already hold the tax, so
                       the net is shown — the same rule as the classic screen. */}
                   <span>{money(orderTax.inclusive ? Math.round((orderTotal - orderTax.taxTotal) * 100) / 100 : orderTotal)}</span>
                 </div>
                 {orderType === 'delivery' && Number(deliveryCharge) > 0 ? (
-                  <div className="qo-total-row"><span>Delivery</span><span>{money(Number(deliveryCharge))}</span></div>
+                  <div className="qo-total-row"><span>{tr('Delivery')}</span><span>{money(Number(deliveryCharge))}</span></div>
                 ) : null}
                 {orderTax.lines.map((t) => (
                   <div key={t.id} className="qo-total-row">
-                    <span>{t.name} ({t.rate}%){orderTax.inclusive ? ' · incl.' : ''}</span>
+                    <span>{t.name} ({t.rate}%){orderTax.inclusive ? ` · ${tr('incl.')}` : ''}</span>
                     <span>{money(t.amount)}</span>
                   </div>
                 ))}
               </>
             ) : null}
             <div className="qo-total-row qo-total-grand">
-              <span>Total</span>
+              <span>{tr('Total')}</span>
               <strong>{money(total)}</strong>
             </div>
           </div>
@@ -516,9 +518,9 @@ export default function QuickOrderPage() {
             disabled={!lines.length || checkingOut}
             onClick={() => void doCheckout()}
           >
-            {checkingOut ? 'Creating invoice…' : (
+            {checkingOut ? tr('Creating invoice…') : (
               <>
-                <span>Create invoice · {typeMeta?.icon} {typeMeta?.label} <kbd className="kbd-hint">{checkoutKey}</kbd></span>
+                <span>{tr('Create invoice')} · {typeMeta?.icon} {tr(typeMeta?.label)} <kbd className="kbd-hint">{checkoutKey}</kbd></span>
                 <strong>{money(total)}</strong>
               </>
             )}
@@ -534,7 +536,7 @@ export default function QuickOrderPage() {
         disabled={!lines.length}
       >
         <span className="qo-dock-count">{itemCount}</span>
-        <span>View order</span>
+        <span>{tr('View order')}</span>
         <strong>{money(total)}</strong>
       </button>
     </main>

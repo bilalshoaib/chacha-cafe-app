@@ -7,7 +7,7 @@ import { findQueuedSale } from '@/lib/offline/store.js'
 import Modal, { ConfirmActions } from '@/components/Modal.jsx'
 import BusinessTypeBadge from '@/components/BusinessTypeBadge.jsx'
 import Skeleton, { SkeletonStatus } from '@/components/Skeleton.jsx'
-import { businessTypeLabel, invoiceBusinessType, invoicePartner } from '@/constants/businessTypes.js'
+import { counterName, invoiceBusinessType, invoicePartner } from '@/constants/businessTypes.js'
 import { categoryLabel, formatItemExtras, moneyFormatter } from '@/utils/formatting.js'
 import { useOrders } from '@/context/OrdersContext.jsx'
 import { useAuth } from '@/context/AuthContext.jsx'
@@ -64,16 +64,18 @@ const orderTypeBanner = (invoice) => {
  * the app reads business_type; once it reads brands this becomes the brand's
  * own name, and a single-brand café stops seeing a distinction at all.
  */
-function businessLabel(invoice, branding, partners) {
+function businessLabel(invoice, branding, partners, brands) {
   const partner = invoicePartner(invoice, partners)
   if (partner) return partner.name
+  // With one counter there is no distinction to print.
+  if ((brands?.length ?? 0) <= 1) return branding?.name ?? ''
   const type = invoiceBusinessType(invoice)
   if (type === 'burger') return 'Burger'
   if (type === 'cafe') return 'Cafe'
-  return branding?.name ?? ''
+  return brands.find((b) => b.slug === type)?.name ?? branding?.name ?? ''
 }
 
-function buildReceiptHtml(invoice, itemLabelById, branding, partners) {
+function buildReceiptHtml(invoice, itemLabelById, branding, partners, brands) {
   // The printed receipt is built as a string rather than rendered, so it
   // cannot reach the hook the rest of this file uses. It takes the same two
   // values off the branding it is already handed, which is what the hook reads
@@ -84,7 +86,7 @@ function buildReceiptHtml(invoice, itemLabelById, branding, partners) {
   // lines, and nothing of the café whose till it was rung up on.
   const partner = invoicePartner(invoice, partners)
   const tenantName = branding?.name ?? ''
-  const businessName = partner ? partner.name : businessLabel(invoice, branding, partners)
+  const businessName = partner ? partner.name : businessLabel(invoice, branding, partners, brands)
   const shopSub = partner ? (partner.receiptTagline ?? '') : tenantName
   const receiptFooter = partner ? (partner.receiptFooter || partner.name) : (branding?.receiptFooter || tenantName)
   const paymentLine = invoice.paymentMethod === 'cash' ? 'Payment: Cash' : invoice.paymentMethod === 'online' ? 'Payment: Online / Card' : ''
@@ -336,7 +338,7 @@ export default function InvoiceDetailPage() {
       frame.remove()
     }
     const doc = frame.contentWindow.document
-    doc.open(); doc.write(buildReceiptHtml(invoice, itemLabelById, branding, menu.partners)); doc.close()
+    doc.open(); doc.write(buildReceiptHtml(invoice, itemLabelById, branding, menu.partners, menu.brands)); doc.close()
     // print() blocks until the dialog closes in most browsers; afterprint is
     // for the ones where it returns at once. The timeout is the backstop for
     // a browser that fires neither, so the next print is never locked out.
@@ -446,7 +448,7 @@ export default function InvoiceDetailPage() {
               <h1 className="invoice-view-title">{invoice.id}</h1>
               {invoice.shiftNumber != null ? <p className="invoice-order-num">Order #{invoice.shiftNumber}</p> : null}
               <div className="invoice-status-badges">
-                <BusinessTypeBadge type={invoiceBusinessType(invoice)} partnerName={invoicePartner(invoice, menu.partners)?.name} />
+                <BusinessTypeBadge type={invoiceBusinessType(invoice)} partnerName={invoicePartner(invoice, menu.partners)?.name} brands={menu.brands} />
                 <OrderTypeBadge type={invoice.orderType} />
                 {invoice.tableNumber ? <span className="badge-table-number">🪑 Table {invoice.tableNumber}</span> : null}
                 {invoice.paid ? <span className="badge-paid">Paid</span> : <span className="badge-unpaid">Unpaid</span>}
@@ -463,7 +465,7 @@ export default function InvoiceDetailPage() {
                 <p className="muted small invoice-meta-line">Paid · {formatDateTime(invoice.paidAt)}{invoice.paymentMethod ? ` · ${invoice.paymentMethod === 'cash' ? 'Cash' : 'Online / Card'}` : ''}</p>
               ) : null}
               {invoice.returned && invoice.returnedAt ? <p className="muted small invoice-meta-line">Return recorded · {formatDateTime(invoice.returnedAt)}</p> : null}
-              <p className="muted small invoice-meta-line">{invoicePartner(invoice, menu.partners)?.name ?? businessTypeLabel(invoiceBusinessType(invoice))}</p>
+              <p className="muted small invoice-meta-line">{invoicePartner(invoice, menu.partners)?.name ?? counterName(invoiceBusinessType(invoice), menu.brands)}</p>
             </div>
             <div className="text-right invoice-view-dates">
               <p className="muted small">Issued</p>
@@ -519,6 +521,7 @@ export default function InvoiceDetailPage() {
                                 {isCombinedInvoice && line.lineBusinessType ? (
                                   <BusinessTypeBadge
                                     type={line.lineBusinessType}
+                                    brands={menu.brands}
                                     className="invoice-line-business-badge"
                                   />
                                 ) : null}

@@ -34,6 +34,17 @@ export function normalizeBusinessType(input) {
   return null
 }
 
+/**
+ * The counter a value names: 'cafe' and 'burger' with their old spellings, or
+ * any other café's own brand slug. Null when it is neither.
+ */
+export function businessKey(input) {
+  const known = normalizeBusinessType(input)
+  if (known) return known
+  const s = String(input ?? '').trim().toLowerCase()
+  return /^[a-z0-9][a-z0-9-]{0,39}$/.test(s) ? s : null
+}
+
 export function isSharedMenuItem(item) {
   return String(item?.businessType ?? '').trim().toLowerCase() === 'both'
 }
@@ -58,7 +69,7 @@ export function businessTypeShortLabel(type) {
 
 export function itemBusinessType(item) {
   if (isSharedMenuItem(item)) return 'both'
-  const explicit = normalizeBusinessType(item?.businessType)
+  const explicit = businessKey(item?.businessType)
   if (explicit) return explicit
   const cat = String(item?.category ?? '').toLowerCase()
   if (cat === 'burger' || cat === 'burgers') return 'burger'
@@ -66,7 +77,7 @@ export function itemBusinessType(item) {
 }
 
 export function itemMatchesBusiness(item, orderType) {
-  const type = normalizeBusinessType(orderType)
+  const type = businessKey(orderType)
   if (!type) return false
   if (isSharedMenuItem(item)) return true
   return itemBusinessType(item) === type
@@ -74,7 +85,7 @@ export function itemMatchesBusiness(item, orderType) {
 
 export function dealBusinessType(deal, menuItems) {
   if (deal?.businessType === 'combined') return 'combined'
-  const explicit = normalizeBusinessType(deal?.businessType)
+  const explicit = businessKey(deal?.businessType)
   if (explicit) return explicit
   const itemMap = new Map((menuItems || []).map((i) => [i.id, i]))
   const types = new Set()
@@ -88,7 +99,7 @@ export function dealBusinessType(deal, menuItems) {
 
 export function orderBusinessType(order) {
   if (order?.businessType === 'combined') return 'combined'
-  return normalizeBusinessType(order?.businessType) || 'combined'
+  return businessKey(order?.businessType) || 'combined'
 }
 
 export function invoiceBusinessType(invoice) {
@@ -107,5 +118,21 @@ export function invoicePartner(invoice, partners) {
 }
 
 export function expenseBusinessType(expense) {
-  return normalizeBusinessType(expense?.businessType) || 'cafe'
+  const raw = String(expense?.businessType ?? '').trim().toLowerCase()
+  return normalizeBusinessType(raw) || raw || 'cafe'
+}
+
+/**
+ * What this café calls the counter something was filed under. A café with one
+ * counter gets that counter's name whatever the record says, since older rows
+ * carry 'cafe' for every café. Null when there is no honest answer.
+ */
+export function counterName(type, brands) {
+  const all = brands ?? []
+  const counters = all.filter((b) => !b.partner)
+  const match = all.find((b) => b.slug === type)
+  if (match) return match.name
+  if (counters.length === 1) return counters[0].name
+  if (type === 'combined' || type === 'both') return counters.map((b) => b.name).join(' + ') || null
+  return null
 }

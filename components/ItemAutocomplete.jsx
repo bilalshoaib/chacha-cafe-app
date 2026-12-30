@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { categoryLabel, formatItemExtras } from '@/utils/formatting.js'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 
 /**
  * Ranks a match, lowest first — a plain `includes` filter left the wanted item
@@ -37,6 +38,7 @@ export default function ItemAutocomplete({
   noMatchHint = null,
 }) {
   const money = useMoney()
+  const t = useT()
   const wrapRef = useRef(null)
   const listRef = useRef(null)
   const [open, setOpen] = useState(false)
@@ -173,7 +175,7 @@ export default function ItemAutocomplete({
             setHighlight((h) => Math.max(h - 1, 0))
           }
         }}
-        placeholder="Type to search items…"
+        placeholder={t('Type to search items…')}
         autoComplete="off"
         aria-autocomplete="list"
         aria-expanded={open}
@@ -218,13 +220,7 @@ export default function ItemAutocomplete({
               {searchValue.trim() && filtered.length === 0 ? (
                 <li className="item-autocomplete-hint" role="presentation">
                   <span className="muted small">
-                    {noMatchHint ?? (
-                      <>
-                        No menu match. Choose <strong>category</strong>, enter <strong>unit price</strong> in{' '}
-                        <strong>Each</strong>, set <strong>Qty</strong>, then <strong>Add line</strong> — it will
-                        be saved to the menu.
-                      </>
-                    )}
+                    {noMatchHint ?? t('No menu match. Choose a category, enter the unit price in Each, set Qty, then Add line — it will be saved to the menu.')}
                   </span>
                 </li>
               ) : null}

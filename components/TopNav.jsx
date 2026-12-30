@@ -6,6 +6,8 @@ import { useAuth } from '@/context/AuthContext.jsx'
 import { useBranding } from '@/context/BrandingContext.jsx'
 import BrandMark from '@/components/BrandMark.jsx'
 import ThemeToggle from '@/components/ThemeToggle.jsx'
+import LanguageToggle from '@/components/LanguageToggle.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 import NavPending from '@/components/NavPending.jsx'
 
 /**
@@ -52,15 +54,17 @@ function useDismiss(open, setOpen, ref) {
 function TopLink({ link }) {
   const pathname = usePathname()
   const active = isLinkActive(pathname, link)
+  const t = useT()
   return (
     <Link href={link.href} className={`tn-link${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined}>
-      {link.label}
+      {t(link.label)}
       <NavPending />
     </Link>
   )
 }
 
 function AccountMenu({ accountLinks, onLogout, subtitle }) {
+  const t = useT()
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -99,14 +103,14 @@ function AccountMenu({ accountLinks, onLogout, subtitle }) {
           {accountLinks.map((l) => (
             <Link key={l.href} href={l.href} role="menuitem" className="tn-menu-item">
               <span className="tn-menu-icon" aria-hidden="true">{l.icon}</span>
-              <span className="tn-menu-label">{l.label}</span>
+              <span className="tn-menu-label">{t(l.label)}</span>
               <NavPending />
             </Link>
           ))}
-          <div className="tn-menu-theme"><ThemeToggle /></div>
+          <div className="tn-menu-theme"><LanguageToggle /><ThemeToggle /></div>
           <button type="button" role="menuitem" className="tn-menu-item tn-menu-logout" onClick={onLogout}>
             <span className="tn-menu-icon" aria-hidden="true">↪</span>
-            <span className="tn-menu-label">Log out</span>
+            <span className="tn-menu-label">{t('Log out')}</span>
           </button>
         </div>
       ) : null}

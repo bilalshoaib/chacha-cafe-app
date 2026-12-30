@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ADD_MENU_ITEM_HASH } from '@/constants/categories.js'
 import { categoryLabel, formatItemExtras } from '@/utils/formatting.js'
-import { useMoney } from '@/context/BrandingContext.jsx'
+import { useCurrencySymbol, useMoney } from '@/context/BrandingContext.jsx'
 
 export default function DealFormFields({
   business,
@@ -14,10 +14,8 @@ export default function DealFormFields({
   setName,
   price,
   setPrice,
-  cafeSplit,
-  setCafeSplit,
-  burgerSplit,
-  setBurgerSplit,
+  splits = {},
+  setSplits,
   qtyById,
   setQty,
   unitPriceById,
@@ -27,6 +25,7 @@ export default function DealFormFields({
   showMenuHint = true,
 }) {
   const money = useMoney()
+  const currency = useCurrencySymbol()
   const isCombined = business === 'combined'
 
   // The counters this café actually has, not the product's founding two.
@@ -93,18 +92,12 @@ export default function DealFormFields({
       .filter((s) => s.items.length > 0)
   }, [categorySections, itemSearch])
 
-  function handleCafeSplitChange(val) {
-    setCafeSplit?.(val)
-    const c = Number(val)
-    const b = Number(burgerSplit)
-    if (Number.isFinite(c) && Number.isFinite(b)) setPrice?.(String(Math.round((c + b) * 100) / 100))
-  }
-
-  function handleBurgerSplitChange(val) {
-    setBurgerSplit?.(val)
-    const c = Number(cafeSplit)
-    const b = Number(val)
-    if (Number.isFinite(c) && Number.isFinite(b)) setPrice?.(String(Math.round((c + b) * 100) / 100))
+  // The bundle price of a combined deal is the sum of its portions.
+  function handleSplitChange(slug, val) {
+    const next = { ...splits, [slug]: val }
+    setSplits?.(next)
+    const total = brands.reduce((sum, b) => sum + (Number(next[b.slug]) || 0), 0)
+    setPrice?.(total ? String(Math.round(total * 100) / 100) : '')
   }
 
   return (
@@ -153,42 +146,31 @@ export default function DealFormFields({
       {isCombined ? (
         <div className="deal-split-fields">
           <p className="muted small deal-split-hint">
-            Set how much of the deal price belongs to each business. The bundle price is the sum of both.
+            Set how much of the deal price belongs to each business. The bundle price is the sum of the portions.
           </p>
           <div className="deal-split-row">
-            <label className="field deal-split-field">
-              <span className="field-label">Cafe portion</span>
-              <span className="input-money">
-                <span className="input-money-prefix" aria-hidden="true">Rs</span>
-                <input
-                  value={cafeSplit ?? ''}
-                  onChange={(e) => handleCafeSplitChange(e.target.value)}
-                  placeholder="600"
-                  inputMode="decimal"
-                  disabled={disabled}
-                />
-              </span>
-            </label>
-            <label className="field deal-split-field">
-              <span className="field-label">Burger portion</span>
-              <span className="input-money">
-                <span className="input-money-prefix" aria-hidden="true">Rs</span>
-                <input
-                  value={burgerSplit ?? ''}
-                  onChange={(e) => handleBurgerSplitChange(e.target.value)}
-                  placeholder="400"
-                  inputMode="decimal"
-                  disabled={disabled}
-                />
-              </span>
-            </label>
+            {brands.map((b, index) => (
+              <label key={b.slug} className="field deal-split-field">
+                <span className="field-label">{b.name} portion</span>
+                <span className="input-money">
+                  <span className="input-money-prefix" aria-hidden="true">{currency}</span>
+                  <input
+                    value={splits[b.slug] ?? ''}
+                    onChange={(e) => handleSplitChange(b.slug, e.target.value)}
+                    placeholder={index === 0 ? '600' : '400'}
+                    inputMode="decimal"
+                    disabled={disabled}
+                  />
+                </span>
+              </label>
+            ))}
           </div>
           <label className="field">
             <span className="field-label">
               Bundle price <span className="field-optional">auto-calculated</span>
             </span>
             <span className="input-money">
-              <span className="input-money-prefix" aria-hidden="true">Rs</span>
+              <span className="input-money-prefix" aria-hidden="true">{currency}</span>
               <input
                 className="input-readonly"
                 value={price}
@@ -203,7 +185,7 @@ export default function DealFormFields({
         <label className="field">
           <span className="field-label">Bundle price</span>
           <span className="input-money">
-            <span className="input-money-prefix" aria-hidden="true">Rs</span>
+            <span className="input-money-prefix" aria-hidden="true">{currency}</span>
             <input
               value={price}
               onChange={(e) => setPrice(e.target.value)}

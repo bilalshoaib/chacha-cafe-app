@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import BusinessTypeBadge from '@/components/BusinessTypeBadge.jsx'
 import { api } from '@/api.js'
+import { useOrders } from '@/context/OrdersContext.jsx'
 import { expenseBusinessType } from '@/constants/businessTypes.js'
 import { expenseCategoryLabel } from '@/utils/expenses.js'
 
@@ -13,6 +14,8 @@ import { useMoney, useLocale } from '@/context/BrandingContext.jsx'
 
 export default function ExpenseDetailPage() {
   const money = useMoney()
+  const { menu } = useOrders()
+  const hasCounters = (menu.brands?.length ?? 0) > 1
   const { formatDateTime } = useLocale()
   const { expenseId } = useParams()
   const router = useRouter()
@@ -82,7 +85,7 @@ export default function ExpenseDetailPage() {
         <article className="card team-detail-card expense-detail-card">
           <dl className="team-detail-dl">
             <div><dt>Amount</dt><dd>{money(row.amount)}</dd></div>
-            <div><dt>Business</dt><dd><BusinessTypeBadge type={expenseBusinessType(row)} /></dd></div>
+            {hasCounters ? <div><dt>Business</dt><dd><BusinessTypeBadge type={expenseBusinessType(row)} brands={menu.brands} /></dd></div> : null}
             <div><dt>Category</dt><dd>{expenseCategoryLabel(row.category)}</dd></div>
             <div><dt>Date spent</dt><dd>{formatDateTime(row.spentAt || row.createdAt)}</dd></div>
             <div><dt>Recorded</dt><dd>{row.createdAt ? formatDateTime(row.createdAt) : '—'}</dd></div>

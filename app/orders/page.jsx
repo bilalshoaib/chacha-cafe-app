@@ -11,11 +11,14 @@ import { categoryLabel, formatItemExtras } from '@/utils/formatting.js'
 import { discountPartsOf, priceLine } from '@/lib/pricing.js'
 import { MAX_TABLE_NUMBER } from '@/lib/tableNumber.js'
 import { useOrders } from '@/context/OrdersContext.jsx'
-import { useMoney } from '@/context/BrandingContext.jsx'
+import { useCurrencySymbol, useMoney } from '@/context/BrandingContext.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 import useCheckoutShortcut from '@/utils/useCheckoutShortcut.js'
 
 export default function OrdersPage() {
   const money = useMoney()
+  const currency = useCurrencySymbol()
+  const tr = useT()
   const {
     orderMenuItems: menuItems,
     orderCategoryTabs: categoryTabs,
@@ -292,10 +295,10 @@ export default function OrdersPage() {
     return (
       <main className="order-flow theme-chacha">
         <section className="card order-card order-handoff">
-          <SkeletonStatus label="Opening invoice…" />
+          <SkeletonStatus label={tr('Opening invoice…')} />
           <div className="order-handoff-spinner" aria-hidden="true" />
-          <h2>Invoice created</h2>
-          <p className="muted">Opening invoice {openingInvoiceId}…</p>
+          <h2>{tr('Invoice created')}</h2>
+          <p className="muted">{tr('Opening invoice {id}…', { id: openingInvoiceId })}</p>
         </section>
       </main>
     )
@@ -307,14 +310,14 @@ export default function OrdersPage() {
       {/* <TabStrip /> hidden for now — see ROADMAP §2.7 */}
       <section className="card order-card">
         <div className="card-head">
-          <h2>Take order</h2>
+          <h2>{tr('Take order')}</h2>
           <div className="row">
             {openOrders.length > 0 ? (
               <select
                 className="select"
                 value={activeOrderId || ''}
                 onChange={(e) => setActiveOrderId(e.target.value || null)}
-                aria-label="Select open order"
+                aria-label={tr('Select open order')}
               >
                 {openOrders.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -324,28 +327,28 @@ export default function OrdersPage() {
               </select>
             ) : null}
             <button type="button" className="ghost sm" onClick={refreshAll}>
-              Refresh menu
+              {tr('Refresh menu')}
             </button>
           </div>
         </div>
 
         {!activeOrder ? (
           <div className="business-type-picker">
-            <SkeletonStatus label="Loading menu…" />
-            <p className="muted">Loading menu…</p>
+            <SkeletonStatus label={tr('Loading menu…')} />
+            <p className="muted">{tr('Loading menu…')}</p>
           </div>
         ) : (
           <>
             <ul className="order-hint-list">
-              <li><strong>Items</strong> — type 2–3 letters, <strong>Enter</strong> to pick, <strong>Enter</strong> again to add. Type a number in between for more than one.</li>
-              <li><strong>Deals</strong> — use the <strong>Add a deal</strong> dropdown, not the item search.</li>
-              <li><strong>Qty / Discount</strong> — edit any row, then press Enter or click away.</li>
-              <li><strong>Create invoice</strong> — press <strong>{checkoutKey}</strong> from anywhere on the screen.</li>
+              <li><strong>{tr('Items')}</strong> — {tr('type 2–3 letters, Enter to pick, Enter again to add. Type a number in between for more than one.')}</li>
+              <li><strong>{tr('Deals')}</strong> — {tr('use the Add a deal dropdown, not the item search.')}</li>
+              <li><strong>{tr('Qty / Discount')}</strong> — {tr('edit any row, then press Enter or click away.')}</li>
+              <li><strong>{tr('Create invoice')}</strong> — {tr('press {key} from anywhere on the screen.', { key: checkoutKey })}</li>
             </ul>
 
             {deals.length > 0 ? (
               <div className="field deal-add-field deal-add-field-top">
-                <span>Add a deal to this order</span>
+                <span>{tr('Add a deal to this order')}</span>
                 <DealPicker
                   deals={deals}
                   itemLabelById={itemLabelById}
@@ -354,11 +357,11 @@ export default function OrdersPage() {
               </div>
             ) : (
               <p className="muted small deal-add-missing">
-                No deals saved yet —{' '}
+                {tr('No deals saved yet —')}{' '}
                 <Link href="/deals" className="inline-link">
-                  create a deal
+                  {tr('create a deal')}
                 </Link>{' '}
-                first, then refresh or pick it here.
+                {tr('first, then refresh or pick it here.')}
               </p>
             )}
 
@@ -366,15 +369,15 @@ export default function OrdersPage() {
               <table className="order-lines-table table-cards">
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Qty</th>
-                    <th>Size</th>
-                    <th>Flavour</th>
-                    <th>Category</th>
-                    <th>Each</th>
-                    <th>Disc/item</th>
-                    <th>Disc (row)</th>
-                    <th>Line</th>
+                    <th>{tr('Item')}</th>
+                    <th>{tr('Qty')}</th>
+                    <th>{tr('Size')}</th>
+                    <th>{tr('Flavour')}</th>
+                    <th>{tr('Category')}</th>
+                    <th>{tr('Each')}</th>
+                    <th>{tr('Disc/item')}</th>
+                    <th>{tr('Disc (row)')}</th>
+                    <th>{tr('Line')}</th>
                     <th aria-label="Actions" />
                   </tr>
                 </thead>
@@ -386,12 +389,12 @@ export default function OrdersPage() {
                       <tr key={line.id}>
                         <td className="cell-card-title">
                           <span className="line-cell-name">
-                            {line.kind === 'deal' ? 'Deal · ' : ''}
+                            {line.kind === 'deal' ? `${tr('Deal')} · ` : ''}
                             {line.name}
                             {line.kind === 'item' && extras ? ` · ${extras}` : ''}
                           </span>
                         </td>
-                        <td className="cell-card-field" data-label="Qty">
+                        <td className="cell-card-field" data-label={tr('Qty')}>
                           <input
                             className="input-table qty-input order-line-qty"
                             type="number"
@@ -413,16 +416,16 @@ export default function OrdersPage() {
                             aria-label={`Quantity for ${line.name}`}
                           />
                         </td>
-                        <td className="cell-readonly" data-label="Size">{line.kind === 'item' ? line.size || '—' : '—'}</td>
-                        <td className="cell-readonly" data-label="Flavour">{line.kind === 'item' ? line.flavour || '—' : '—'}</td>
-                        <td className="cell-readonly muted" data-label="Category">
+                        <td className="cell-readonly" data-label={tr('Size')}>{line.kind === 'item' ? line.size || '—' : '—'}</td>
+                        <td className="cell-readonly" data-label={tr('Flavour')}>{line.kind === 'item' ? line.flavour || '—' : '—'}</td>
+                        <td className="cell-readonly muted" data-label={tr('Category')}>
                           {line.kind === 'item' ? categoryLabel(line.category) : '—'}
                         </td>
-                        <td className="cell-readonly" data-label="Each">{money(line.unitPrice)}</td>
+                        <td className="cell-readonly" data-label={tr('Each')}>{money(line.unitPrice)}</td>
                         {['unitDiscount', 'lineDiscount'].map((field) => {
                           const locked = discountLockedBy(line, field)
                           return (
-                          <td key={field} className="cell-card-field" data-label={field === 'unitDiscount' ? 'Disc/item' : 'Disc (row)'}>
+                          <td key={field} className="cell-card-field" data-label={tr(field === 'unitDiscount' ? 'Disc/item' : 'Disc (row)')}>
                             <input
                               className="input-table discount-input order-line-discount"
                               type="number"
@@ -457,7 +460,7 @@ export default function OrdersPage() {
                           </td>
                           )
                         })}
-                        <td className="cell-readonly" data-label="Line">
+                        <td className="cell-readonly" data-label={tr('Line')}>
                           {money(previewLineTotal(line))}
                           {(line.discount ?? 0) > 0 ? (
                             <span className="line-discount-badge">−{money(line.discount)}</span>
@@ -469,14 +472,14 @@ export default function OrdersPage() {
                             className="ghost danger sm"
                             onClick={() => onRemoveLine(line.id)}
                           >
-                            Remove
+                            {tr('Remove')}
                           </button>
                         </td>
                       </tr>
                     )
                   })}
                   <tr className="order-entry-row" ref={entryRowRef}>
-                    <td className="cell-card-field" data-label="Item">
+                    <td className="cell-card-field" data-label={tr('Item')}>
                       <ItemAutocomplete
                         items={menuItems}
                         searchValue={entrySearch}
@@ -503,7 +506,7 @@ export default function OrdersPage() {
                         inputRef={searchInputRef}
                       />
                     </td>
-                    <td className="cell-card-field" data-label="Qty">
+                    <td className="cell-card-field" data-label={tr('Qty')}>
                       <input
                         ref={qtyInputRef}
                         className="input-table qty-input"
@@ -525,9 +528,9 @@ export default function OrdersPage() {
                         }}
                       />
                     </td>
-                    <td className="cell-readonly" data-label="Size">{entryItem?.size || '—'}</td>
-                    <td className="cell-readonly" data-label="Flavour">{entryItem?.flavour || '—'}</td>
-                    <td className={isCustomEntry ? 'cell-card-field cell-entry-cat' : 'cell-readonly muted'} data-label="Category">
+                    <td className="cell-readonly" data-label={tr('Size')}>{entryItem?.size || '—'}</td>
+                    <td className="cell-readonly" data-label={tr('Flavour')}>{entryItem?.flavour || '—'}</td>
+                    <td className={isCustomEntry ? 'cell-card-field cell-entry-cat' : 'cell-readonly muted'} data-label={tr('Category')}>
                       {isCustomEntry ? (
                         <select
                           ref={categorySelectRef}
@@ -548,7 +551,7 @@ export default function OrdersPage() {
                         '—'
                       )}
                     </td>
-                    <td className={isCustomEntry ? 'cell-card-field cell-entry-price' : 'cell-readonly'} data-label="Each">
+                    <td className={isCustomEntry ? 'cell-card-field cell-entry-price' : 'cell-readonly'} data-label={tr('Each')}>
                       {isCustomEntry ? (
                         <input
                           ref={customPriceRef}
@@ -557,7 +560,7 @@ export default function OrdersPage() {
                           min={0.01}
                           step={0.01}
                           inputMode="decimal"
-                          placeholder="PKR"
+                          placeholder={currency}
                           value={entryCustomPrice}
                           onChange={(e) => setEntryCustomPrice(e.target.value)}
                           onKeyDown={(e) => {
@@ -574,7 +577,7 @@ export default function OrdersPage() {
                         '—'
                       )}
                     </td>
-                    <td className="cell-card-field" data-label="Disc/item">
+                    <td className="cell-card-field" data-label={tr('Disc/item')}>
                       <input
                         ref={entryDiscountRef}
                         className="input-table discount-input"
@@ -596,7 +599,7 @@ export default function OrdersPage() {
                         aria-label="Discount per item for new line"
                       />
                     </td>
-                    <td className="cell-card-field" data-label="Disc (row)">
+                    <td className="cell-card-field" data-label={tr('Disc (row)')}>
                       <input
                         className="input-table discount-input"
                         type="number"
@@ -617,7 +620,7 @@ export default function OrdersPage() {
                         aria-label="Discount on the whole new line"
                       />
                     </td>
-                    <td className="cell-readonly" data-label="Line">
+                    <td className="cell-readonly" data-label={tr('Line')}>
                       {entryLinePreview != null ? money(entryLinePreview) : '—'}
                     </td>
                     <td className="cell-card-action">
@@ -627,7 +630,7 @@ export default function OrdersPage() {
                         disabled={!canCommitLine}
                         onClick={commitEntryRow}
                       >
-                        {addingLine ? '…' : 'Add line'}
+                        {addingLine ? '…' : tr('Add line')}
                       </button>
                     </td>
                   </tr>
@@ -641,7 +644,7 @@ export default function OrdersPage() {
             {(orderType === 'delivery' && Number(deliveryCharge) > 0) || orderTax.taxTotal > 0 ? (
               <>
                 <div className="total-row subtotal-row">
-                  <span>Subtotal</span>
+                  <span>{tr('Subtotal')}</span>
                   {/* Under inclusive pricing the line totals already contain the
                       tax, so the subtotal shown is the net — otherwise the rows
                       on screen would add up to more than the customer pays. */}
@@ -649,31 +652,31 @@ export default function OrdersPage() {
                 </div>
                 {orderType === 'delivery' && Number(deliveryCharge) > 0 ? (
                   <div className="total-row subtotal-row">
-                    <span>🛵 Delivery charge</span>
+                    <span>🛵 {tr('Delivery charge')}</span>
                     <span>{money(Number(deliveryCharge))}</span>
                   </div>
                 ) : null}
                 {orderTax.lines.map((t) => (
                   <div key={t.id} className="total-row subtotal-row tax-total-row">
-                    <span>{t.name} ({t.rate}%){orderTax.inclusive ? ' · included' : ''}</span>
+                    <span>{t.name} ({t.rate}%){orderTax.inclusive ? ` · ${tr('included')}` : ''}</span>
                     <span>{money(t.amount)}</span>
                   </div>
                 ))}
                 <div className="total-row">
-                  <span>Total</span>
+                  <span>{tr('Total')}</span>
                   <strong>{money(orderGrandTotal)}</strong>
                 </div>
               </>
             ) : (
               <div className="total-row">
-                <span>Total</span>
+                <span>{tr('Total')}</span>
                 <strong>{money(orderTotal)}</strong>
               </div>
             )}
 
             <div className="order-type-block">
-              <p className="order-type-label">Order type</p>
-              <div className="order-type-options" role="group" aria-label="Order type">
+              <p className="order-type-label">{tr('Order type')}</p>
+              <div className="order-type-options" role="group" aria-label={tr('Order type')}>
                 {ORDER_TYPES.map(({ value, label, icon }) => (
                   <label
                     key={value}
@@ -688,7 +691,7 @@ export default function OrdersPage() {
                       className="order-type-radio"
                     />
                     <span className="order-type-icon">{icon}</span>
-                    <span className="order-type-text">{label}</span>
+                    <span className="order-type-text">{tr(label)}</span>
                   </label>
                 ))}
               </div>
@@ -701,11 +704,11 @@ export default function OrdersPage() {
                 out a number and run the food out to it. */}
             {orderType !== 'delivery' ? (
               <label className="field table-number-field">
-                <span>🪑 Table number (optional)</span>
+                <span>🪑 {tr('Table number (optional)')}</span>
                 <input
                   value={tableNumber}
                   onChange={(e) => setTableNumber(e.target.value)}
-                  placeholder="e.g. 4, 12A, Patio 3"
+                  placeholder={tr('e.g. 4, 12A, Patio 3')}
                   maxLength={MAX_TABLE_NUMBER}
                   autoComplete="off"
                 />
@@ -714,7 +717,7 @@ export default function OrdersPage() {
 
             {orderType === 'delivery' ? (
               <label className="field delivery-charge-field">
-                <span>🛵 Delivery charge</span>
+                <span>🛵 {tr('Delivery charge')}</span>
                 <input
                   type="number"
                   min={0}
@@ -728,11 +731,11 @@ export default function OrdersPage() {
             ) : null}
 
             <label className="field">
-              <span>Note on invoice (optional)</span>
+              <span>{tr('Note on invoice (optional)')}</span>
               <input
                 value={customerNote}
                 onChange={(e) => setCustomerNote(e.target.value)}
-                placeholder="Allergy, pickup time, etc."
+                placeholder={tr('Allergy, pickup time, etc.')}
                 maxLength={200}
               />
             </label>
@@ -743,9 +746,9 @@ export default function OrdersPage() {
               onClick={() => void onCheckout()}
             >
               {checkingOut
-                ? 'Creating invoice…'
+                ? tr('Creating invoice…')
                 : <>
-                    {`Create invoice · ${ORDER_TYPES.find((t) => t.value === orderType)?.icon} ${ORDER_TYPES.find((t) => t.value === orderType)?.label}`}
+                    {`${tr('Create invoice')} · ${ORDER_TYPES.find((o) => o.value === orderType)?.icon} ${tr(ORDER_TYPES.find((o) => o.value === orderType)?.label)}`}
                     <kbd className="kbd-hint">{checkoutKey}</kbd>
                   </>}
             </button>

@@ -2,9 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { dealMatchesQuery } from '@/utils/dealSearch.js'
 import { useMoney } from '@/context/BrandingContext.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 
 export default function DealPicker({ deals, itemLabelById, onSelect, disabled }) {
   const money = useMoney()
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
@@ -101,7 +103,7 @@ export default function DealPicker({ deals, itemLabelById, onSelect, disabled })
         aria-label="Add a deal bundle to this order"
       >
         <span className="deal-picker-trigger-icon" aria-hidden="true">🎁</span>
-        <span className="deal-picker-trigger-label">Choose a deal…</span>
+        <span className="deal-picker-trigger-label">{t('Choose a deal…')}</span>
         <span className="deal-picker-trigger-chevron" aria-hidden="true">{open ? '▲' : '▼'}</span>
       </button>
       {open ? (
@@ -110,7 +112,7 @@ export default function DealPicker({ deals, itemLabelById, onSelect, disabled })
             ref={searchRef}
             type="search"
             className="deal-picker-search"
-            placeholder="Search by name, price, or item inside…"
+            placeholder={t('Search by name, price, or item inside…')}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setHighlight(0) }}
             onKeyDown={onSearchKeyDown}
@@ -119,7 +121,7 @@ export default function DealPicker({ deals, itemLabelById, onSelect, disabled })
             aria-activedescendant={filtered[highlight] ? `deal-option-${filtered[highlight].id}` : undefined}
           />
           {filtered.length === 0 ? (
-            <p className="deal-picker-empty muted small">No deals match “{query.trim()}”.</p>
+            <p className="deal-picker-empty muted small">{t('No deals match “{query}”.', { query: query.trim() })}</p>
           ) : (
             <ul className="deal-picker-list" role="listbox" ref={listRef}>
               {filtered.map((d, i) => {

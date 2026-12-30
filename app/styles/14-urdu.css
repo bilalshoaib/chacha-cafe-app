@@ -1,0 +1,49 @@
+/* 14-urdu.css — what changes when the app reads right to left.
+   Flex and grid mirror themselves; these are the places positioned by hand. */
+
+html[lang='ur'] {
+  --font-body: 'Noto Naskh Arabic', 'Manrope', system-ui, sans-serif;
+  --font-display: 'Noto Naskh Arabic', 'Bricolage Grotesque', system-ui, sans-serif;
+}
+/* Letter spacing breaks Urdu's joined letters apart. */
+html[lang='ur'] * {
+  letter-spacing: normal !important;
+}
+
+[dir='rtl'] .side-nav {
+  border-right: 0;
+  border-left: 1px solid var(--border);
+}
+[dir='rtl'] .side-nav-links a,
+[dir='rtl'] .side-nav-theme,
+[dir='rtl'] .side-nav-logout,
+[dir='rtl'] .card,
+[dir='rtl'] .order-lines-table th,
+[dir='rtl'] .order-lines-table td,
+[dir='rtl'] .item-autocomplete-list,
+[dir='rtl'] .deal-picker-trigger,
+[dir='rtl'] .deal-picker-item,
+[dir='rtl'] .qo-tile,
+[dir='rtl'] .qo-line-name,
+[dir='rtl'] table.table-cards td[data-label] {
+  text-align: right;
+}
+[dir='rtl'] .side-nav-links a.active::before {
+  left: auto;
+  right: 0;
+  border-radius: 4px 0 0 4px;
+}
+[dir='rtl'] .qo-tile-ribbon,
+[dir='rtl'] .qo-rail-count {
+  right: auto;
+  left: 0.45rem;
+}
+[dir='rtl'] .qo-tile-qty {
+  right: auto;
+  left: -0.4rem;
+}
+
+/* Names typed in English are cut off at their own end, not their start. */
+[dir='rtl'] :is(.side-nav-name, .tn-brand-name, .mobile-topbar h1) {
+  unicode-bidi: plaintext;
+}

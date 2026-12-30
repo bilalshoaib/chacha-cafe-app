@@ -8,6 +8,8 @@ import { OrdersProvider, useOrders } from '@/context/OrdersContext.jsx'
 import ImpersonationBanner from '@/components/ImpersonationBanner.jsx'
 import BrandMark from '@/components/BrandMark.jsx'
 import ThemeToggle from '@/components/ThemeToggle.jsx'
+import LanguageToggle from '@/components/LanguageToggle.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 import NavPending from '@/components/NavPending.jsx'
 import TopNav from '@/components/TopNav.jsx'
 import Skeleton from '@/components/Skeleton.jsx'
@@ -26,6 +28,7 @@ import { ADD_MENU_ITEM_HASH } from '@/constants/categories.js'
  */
 function NavLink({ href, children, className, onClick, end = false, active }) {
   const pathname = usePathname()
+  const t = useT()
   let isActive
   if (active !== undefined) {
     isActive = active
@@ -38,7 +41,7 @@ function NavLink({ href, children, className, onClick, end = false, active }) {
 
   return (
     <Link href={href} className={cls} onClick={onClick}>
-      {children}
+      {typeof children === 'string' ? t(children) : children}
       <NavPending />
     </Link>
   )
@@ -55,6 +58,7 @@ function NavLink({ href, children, className, onClick, end = false, active }) {
  * café list. So the nav is just the two places a platform owner goes.
  */
 function PlatformNav({ onLogout }) {
+  const t = useT()
   const branding = useBranding()
   const [navOpen, setNavOpen] = useState(false)
   const closeNav = () => setNavOpen(false)
@@ -107,9 +111,10 @@ function PlatformNav({ onLogout }) {
         </div>
         <nav className="side-nav-links" aria-label="Main">{renderLinks()}</nav>
         <div className="side-nav-footer">
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="side-nav-logout" onClick={onLogout}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </aside>
@@ -122,16 +127,17 @@ function PlatformNav({ onLogout }) {
         aria-label="Mobile navigation"
       >
         <div className="mobile-nav-header">
-          <span className="mobile-nav-title">Menu</span>
+          <span className="mobile-nav-title">{t('Menu')}</span>
           <button type="button" className="mobile-nav-close" aria-label="Close navigation" onClick={closeNav}>
             ✕
           </button>
         </div>
         <div className="mobile-nav-links">{renderLinks(closeNav)}</div>
         <div className="mobile-nav-footer">
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="mobile-nav-logout" onClick={() => { closeNav(); onLogout() }}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </nav>
@@ -146,6 +152,7 @@ function PlatformNav({ onLogout }) {
  * refuses this account, and a 401 reads to the client as a dead session.
  */
 function PartnerNav({ user, onLogout }) {
+  const t = useT()
   const branding = useBranding()
   const [navOpen, setNavOpen] = useState(false)
   const closeNav = () => setNavOpen(false)
@@ -206,9 +213,10 @@ function PartnerNav({ user, onLogout }) {
         </div>
         <nav className="side-nav-links" aria-label="Main">{renderLinks()}</nav>
         <div className="side-nav-footer">
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="side-nav-logout" onClick={onLogout}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </aside>
@@ -221,16 +229,17 @@ function PartnerNav({ user, onLogout }) {
         aria-label="Mobile navigation"
       >
         <div className="mobile-nav-header">
-          <span className="mobile-nav-title">Menu</span>
+          <span className="mobile-nav-title">{t('Menu')}</span>
           <button type="button" className="mobile-nav-close" aria-label="Close navigation" onClick={closeNav}>
             ✕
           </button>
         </div>
         <div className="mobile-nav-links">{renderLinks(closeNav)}</div>
         <div className="mobile-nav-footer">
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="mobile-nav-logout" onClick={() => { closeNav(); onLogout() }}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </nav>
@@ -239,6 +248,7 @@ function PartnerNav({ user, onLogout }) {
 }
 
 function AppNav({ user, onLogout }) {
+  const t = useT()
   const branding = useBranding()
   const pathname = usePathname()
   // Each partner kitchen gets its own till, beside the café's, so a sale for
@@ -345,9 +355,10 @@ function AppNav({ user, onLogout }) {
               renders this nav; one who has opened a café is impersonating, and
               the ImpersonationBanner's "Exit" is their way back. The prototype's
               always-on link was a prototype convenience. */}
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="side-nav-logout" onClick={onLogout}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </aside>
@@ -360,16 +371,17 @@ function AppNav({ user, onLogout }) {
         aria-label="Mobile navigation"
       >
         <div className="mobile-nav-header">
-          <span className="mobile-nav-title">Menu</span>
+          <span className="mobile-nav-title">{t('Menu')}</span>
           <button type="button" className="mobile-nav-close" aria-label="Close navigation" onClick={closeNav}>
             ✕
           </button>
         </div>
         <div className="mobile-nav-links">{renderLinks(closeNav)}</div>
         <div className="mobile-nav-footer">
+          <LanguageToggle />
           <ThemeToggle />
           <button type="button" className="mobile-nav-logout" onClick={() => { closeNav(); onLogout() }}>
-            Log out
+            {t('Log out')}
           </button>
         </div>
       </nav>
@@ -378,6 +390,7 @@ function AppNav({ user, onLogout }) {
 }
 
 export default function AppShell({ children }) {
+  const t = useT()
   const { authenticated, authLoading, user, logout } = useAuth()
   const pathname = usePathname()
 
@@ -474,7 +487,7 @@ export default function AppShell({ children }) {
             <footer className="foot">
               <span>
                 <Link href={`/menu${ADD_MENU_ITEM_HASH}`} className="foot-link">
-                  Add menu item
+                  {t('Add menu item')}
                 </Link>
               </span>
             </footer>

@@ -9,7 +9,7 @@ import {
   parseCostPrice,
   parseItemDescription,
 } from '@/lib/repositories/menuRepository'
-import { parseMenuItemBusinessType } from '@/lib/businessTypes'
+import { resolveItemCounter } from '@/lib/businessTypes'
 
 export async function POST(request) {
   const ctx = await requireTenant()
@@ -30,15 +30,15 @@ export async function POST(request) {
   const size = optionalTrimmedString(body.size, 60)
   const flavour = optionalTrimmedString(body.flavour, 80)
   const description = parseItemDescription(body.description)
-  const businessType = parseMenuItemBusinessType(body.businessType, { category: cat, businessType: null })
-  if (businessType === null) {
-    return NextResponse.json({ error: 'businessType must be cafe, burger, or both.' }, { status: 400 })
-  }
-
   const cost = parseCostPrice(body.costPrice)
   if (cost.error) return NextResponse.json({ error: cost.error }, { status: 400 })
 
   const menu = await loadMenu(ctx)
+  const businessType = resolveItemCounter(body.businessType, menu.brands, { category: cat })
+  if (businessType === null) {
+    return NextResponse.json({ error: 'Choose which business sells this item.' }, { status: 400 })
+  }
+
   const item = {
     id: newItemId(),
     name: String(name).trim().slice(0, 120),

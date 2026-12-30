@@ -1,5 +1,6 @@
 'use client'
 import { useOrders } from '@/context/OrdersContext.jsx'
+import { useT } from '@/context/LanguageContext.jsx'
 
 /**
  * What the till says when it is selling without a connection.
@@ -20,6 +21,7 @@ import { useOrders } from '@/context/OrdersContext.jsx'
  */
 export default function OfflineBanner() {
   const { online, queuedCount, numbersLeft, menuCachedAt, syncing, syncStuck, syncNow } = useOrders()
+  const t = useT()
 
   // Every sale sits in the queue for the second or two it takes to send, so a
   // queue alone is not news. A send that was tried and left sales behind is.
@@ -32,31 +34,31 @@ export default function OfflineBanner() {
       <span className="offline-banner-dot" aria-hidden="true" />
       <div className="offline-banner-text">
         {online ? (
-          <strong>Back online</strong>
+          <strong>{t('Back online')}</strong>
         ) : (
-          <strong>No connection — still selling</strong>
+          <strong>{t('No connection — still selling')}</strong>
         )}
         <span className="offline-banner-detail">
           {!online && (
             numbersLeft > 0
-              ? `${numbersLeft} more ${numbersLeft === 1 ? 'sale' : 'sales'} can be rung up on this device.`
-              : 'No invoice numbers left — reconnect before the next sale.'
+              ? t('{n} more sales can be rung up on this device.', { n: numbersLeft })
+              : t('No invoice numbers left — reconnect before the next sale.')
           )}
           {online && queuedCount > 0 && (
-            `${queuedCount} ${queuedCount === 1 ? 'sale' : 'sales'} still to send.`
+            t('{n} sales still to send.', { n: queuedCount })
           )}
-          {!online && queuedCount > 0 && ` ${queuedCount} waiting to send.`}
+          {!online && queuedCount > 0 && ` ${t('{n} waiting to send.', { n: queuedCount })}`}
           {!online && menuCachedAt && (
-            ` Prices as of ${new Date(menuCachedAt).toLocaleString()}.`
+            ` ${t('Prices as of {time}.', { time: new Date(menuCachedAt).toLocaleString() })}`
           )}
         </span>
       </div>
       {!online && low && numbersLeft > 0 ? (
-        <span className="offline-banner-warn">Running low</span>
+        <span className="offline-banner-warn">{t('Running low')}</span>
       ) : null}
       {online && queuedCount > 0 ? (
         <button type="button" className="btn btn-sm" onClick={syncNow} disabled={syncing}>
-          {syncing ? 'Sending…' : 'Send now'}
+          {t(syncing ? 'Sending…' : 'Send now')}
         </button>
       ) : null}
     </div>
